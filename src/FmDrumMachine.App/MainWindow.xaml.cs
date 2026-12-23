@@ -45,14 +45,18 @@ public partial class MainWindow : Window
 
     private readonly Dictionary<string, (Slider Slider, TextBlock ValueText)> _paramControls = new();
 
-    private static readonly SolidColorBrush BrushStepOffEven = new(Color.FromRgb(0x20, 0x25, 0x30));
-    private static readonly SolidColorBrush BrushStepOffOdd = new(Color.FromRgb(0x19, 0x1D, 0x26));
-    private static readonly SolidColorBrush BrushPlayheadBorder = new(Color.FromRgb(0xFF, 0xFF, 0xFF));
-    private static readonly SolidColorBrush BrushSubtleBorder = new(Color.FromRgb(0x2E, 0x35, 0x42));
-    private static readonly SolidColorBrush BrushMuted = new(Color.FromRgb(0xD6, 0x3A, 0x49));
-    private static readonly SolidColorBrush BrushSolo = new(Color.FromRgb(0xEA, 0xB3, 0x08));
-    private static readonly SolidColorBrush BrushControl = new(Color.FromRgb(0x25, 0x2B, 0x36));
-    private static readonly SolidColorBrush BrushSelectedRow = new(Color.FromRgb(0x23, 0x29, 0x36));
+    private static readonly SolidColorBrush BrushStepOffEven = new(Color.FromRgb(0xEF, 0xEF, 0xF4));
+    private static readonly SolidColorBrush BrushStepOffOdd = new(Color.FromRgb(0xE4, 0xE4, 0xEC));
+    private static readonly SolidColorBrush BrushPlayheadBorder = new(Color.FromRgb(0x00, 0x7A, 0xFF));
+    private static readonly SolidColorBrush BrushSubtleBorder = new(Color.FromRgb(0xD8, 0xD8, 0xE0));
+    private static readonly SolidColorBrush BrushMuted = new(Color.FromRgb(0xFF, 0x3B, 0x30));
+    private static readonly SolidColorBrush BrushSolo = new(Color.FromRgb(0xFF, 0xCC, 0x00));
+    private static readonly SolidColorBrush BrushControl = new(Color.FromRgb(0xFF, 0xFF, 0xFF));
+    private static readonly SolidColorBrush BrushSelectedRow = new(Color.FromRgb(0xF0, 0xF6, 0xFF));
+    private static readonly SolidColorBrush BrushTextDark = new(Color.FromRgb(0x1D, 0x1D, 0x1F));
+    private static readonly SolidColorBrush BrushTextMuted = new(Color.FromRgb(0x6E, 0x6E, 0x73));
+    private static readonly SolidColorBrush BrushAppleBlue = new(Color.FromRgb(0x00, 0x7A, 0xFF));
+    private static readonly SolidColorBrush BrushAppleGreen = new(Color.FromRgb(0x34, 0xC7, 0x59));
 
     public MainWindow()
     {
@@ -108,8 +112,8 @@ public partial class MainWindow : Window
                 FontSize = 10,
                 FontWeight = (s % 4 == 0) ? FontWeights.Bold : FontWeights.Normal,
                 Foreground = (s % 4 == 0)
-                    ? new SolidColorBrush(Color.FromRgb(0xEC, 0xEF, 0xF4))
-                    : new SolidColorBrush(Color.FromRgb(0x7D, 0x87, 0x96))
+                    ? BrushTextDark
+                    : BrushTextMuted
             };
             Grid.SetColumn(tb, s + 1);
             StepHeaderGrid.Children.Add(tb);
@@ -118,12 +122,12 @@ public partial class MainWindow : Window
 
         var trackHeaderLabel = new TextBlock
         {
-            Text = "DRUM KIT / TRACKS (Drop .WAV)",
+            Text = "Tracks (Drop .WAV)",
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(6, 0, 0, 0),
-            FontSize = 10,
+            FontSize = 11,
             FontWeight = FontWeights.SemiBold,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x9A, 0xA4, 0xB2))
+            Foreground = BrushTextMuted
         };
         Grid.SetColumn(trackHeaderLabel, 0);
         StepHeaderGrid.Children.Add(trackHeaderLabel);
@@ -271,18 +275,18 @@ public partial class MainWindow : Window
     {
         var card = new Border
         {
-            Background = new SolidColorBrush(Color.FromRgb(0x16, 0x19, 0x20)),
-            BorderBrush = BrushSubtleBorder,
+            Background = new SolidColorBrush(Color.FromRgb(0xF7, 0xF7, 0xFA)),
+            BorderBrush = new SolidColorBrush(Color.FromRgb(0xE4, 0xE4, 0xEA)),
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(4),
+            CornerRadius = new CornerRadius(7),
             Margin = new Thickness(3),
-            Padding = new Thickness(8, 6, 8, 6)
+            Padding = new Thickness(9, 6, 9, 6)
         };
 
         var stack = new StackPanel();
         var header = new DockPanel { Margin = new Thickness(0, 0, 0, 4) };
-        var lbl = new TextBlock { Text = label, FontSize = 11, Foreground = new SolidColorBrush(Color.FromRgb(0x9A, 0xA4, 0xB2)) };
-        var val = new TextBlock { Text = "0", FontSize = 11, FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Right };
+        var lbl = new TextBlock { Text = label, FontSize = 11, Foreground = BrushTextMuted };
+        var val = new TextBlock { Text = "0", FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = BrushTextDark, HorizontalAlignment = HorizontalAlignment.Right };
         DockPanel.SetDock(lbl, Dock.Left);
         DockPanel.SetDock(val, Dock.Right);
         header.Children.Add(lbl);
@@ -374,15 +378,17 @@ public partial class MainWindow : Window
         BpmText.Text = $"{_currentPattern.Bpm:0}";
         SwingSlider.Value = _currentPattern.SwingPercent;
         SwingText.Text = $"{_currentPattern.SwingPercent:0}%";
-        StepCountButton.Content = $"{_currentPattern.StepCount} ST";
+        StepCountButton.Content = $"{_currentPattern.StepCount} Steps";
 
         if (_currentPattern.StepCount <= 16 && _currentPage > 0)
         {
             _currentPage = 0;
         }
         PageBButton.IsEnabled = _currentPattern.StepCount > 16;
-        PageAButton.Background = _currentPage == 0 ? new SolidColorBrush(Color.FromRgb(0xFF, 0x6B, 0x35)) : BrushControl;
-        PageBButton.Background = _currentPage == 1 ? new SolidColorBrush(Color.FromRgb(0xFF, 0x6B, 0x35)) : BrushControl;
+        PageAButton.Background = _currentPage == 0 ? BrushControl : Brushes.Transparent;
+        PageAButton.FontWeight = _currentPage == 0 ? FontWeights.SemiBold : FontWeights.Normal;
+        PageBButton.Background = _currentPage == 1 ? BrushControl : Brushes.Transparent;
+        PageBButton.FontWeight = _currentPage == 1 ? FontWeights.SemiBold : FontWeights.Normal;
 
         for (int s = 0; s < VisibleSteps; s++)
         {
@@ -402,11 +408,13 @@ public partial class MainWindow : Window
             var vp = _currentKit.Voices[t];
             _trackRowBorders[t].Background = (t == _selectedTrack) ? BrushSelectedRow : Brushes.Transparent;
             _muteButtons[t].Background = vp.IsMuted ? BrushMuted : BrushControl;
+            _muteButtons[t].Foreground = vp.IsMuted ? Brushes.White : BrushTextDark;
             _soloButtons[t].Background = vp.IsSolo ? BrushSolo : BrushControl;
-            _soloButtons[t].Foreground = vp.IsSolo ? Brushes.Black : Brushes.White;
+            _soloButtons[t].Foreground = BrushTextDark;
 
             bool hasSample = _audioEngine.Sequencer.GetVoiceSample(t) != null;
-            _wavButtons[t].Background = hasSample ? new SolidColorBrush(Color.FromRgb(0x00, 0x8F, 0x72)) : BrushControl;
+            _wavButtons[t].Background = hasSample ? BrushAppleGreen : BrushControl;
+            _wavButtons[t].Foreground = hasSample ? Brushes.White : BrushTextDark;
         }
     }
 
@@ -447,7 +455,7 @@ public partial class MainWindow : Window
             _ => 0.0
         };
         btn.Background = new SolidColorBrush(Color.FromArgb((byte)(alpha * 255), baseColor.R, baseColor.G, baseColor.B));
-        btn.Foreground = cell.Velocity >= 2 ? Brushes.Black : Brushes.White;
+        btn.Foreground = cell.Velocity >= 2 ? Brushes.White : BrushTextDark;
 
         string label = string.Empty;
         if (cell.SubSteps > 1) label += $"{cell.SubSteps}x";
@@ -572,7 +580,7 @@ public partial class MainWindow : Window
                 _lastFlashCounters[t] = counter;
                 _padFlashFrames[t] = 5;
                 _padButtons[t].Background = _trackBrushes[t];
-                _padButtons[t].Foreground = Brushes.Black;
+                _padButtons[t].Foreground = Brushes.White;
             }
             else if (_padFlashFrames[t] > 0)
             {
@@ -580,7 +588,7 @@ public partial class MainWindow : Window
                 if (_padFlashFrames[t] == 0)
                 {
                     _padButtons[t].Background = BrushControl;
-                    _padButtons[t].Foreground = Brushes.White;
+                    _padButtons[t].Foreground = BrushTextDark;
                 }
             }
         }
@@ -591,17 +599,19 @@ public partial class MainWindow : Window
         if (_audioEngine.Sequencer.IsPlaying)
         {
             _audioEngine.Sequencer.Stop();
-            PlayStopButton.Content = "▶ PLAY";
-            PlayStopButton.Background = BrushControl;
+            PlayStopButton.Content = "▶  Play";
+            PlayStopButton.Background = BrushAppleBlue;
+            PlayStopButton.BorderBrush = BrushAppleBlue;
             PlayStopButton.Foreground = Brushes.White;
             RefreshStepGrid();
         }
         else
         {
             _audioEngine.Sequencer.Start();
-            PlayStopButton.Content = "■ STOP";
-            PlayStopButton.Background = new SolidColorBrush(Color.FromRgb(0xFF, 0x6B, 0x35));
-            PlayStopButton.Foreground = Brushes.Black;
+            PlayStopButton.Content = "■  Stop";
+            PlayStopButton.Background = BrushMuted;
+            PlayStopButton.BorderBrush = BrushMuted;
+            PlayStopButton.Foreground = Brushes.White;
         }
     }
 
@@ -933,7 +943,7 @@ public partial class MainWindow : Window
             var dv = new DrawingVisual();
             using (var dc = dv.RenderOpen())
             {
-                dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0x12, 0x14, 0x18)), null, new Rect(0, 0, w, h));
+                dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0xF5, 0xF5, 0xF7)), null, new Rect(0, 0, w, h));
                 dc.DrawRectangle(new VisualBrush(element) { Stretch = Stretch.None }, null, new Rect(0, 0, w, h));
             }
 

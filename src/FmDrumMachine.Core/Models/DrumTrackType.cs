@@ -57,16 +57,16 @@ public static class DrumTrackInfo
 
     public static string GetAccentHex(DrumTrackType type) => type switch
     {
-        DrumTrackType.Kick => "#FF6B35",
-        DrumTrackType.Snare => "#F7B801",
-        DrumTrackType.Clap => "#F18701",
-        DrumTrackType.ClosedHat => "#00D9A6",
-        DrumTrackType.OpenHat => "#00B4D8",
-        DrumTrackType.LowTom => "#7B61FF",
-        DrumTrackType.HighTom => "#9D7BFF",
-        DrumTrackType.Rim => "#E056FD",
-        DrumTrackType.Cowbell => "#FF5D8F",
-        DrumTrackType.FmPerc => "#38BDF8",
-        _ => "#FFFFFF"
+        DrumTrackType.Kick => "#FF3B30",       // Apple System Red
+        DrumTrackType.Snare => "#FF9500",      // Apple System Orange
+        DrumTrackType.Clap => "#D97706",       // Warm Amber
+        DrumTrackType.ClosedHat => "#34C759",  // Apple System Green
+        DrumTrackType.OpenHat => "#00A3A3",    // Apple System Teal
+        DrumTrackType.LowTom => "#007AFF",     // Apple System Blue
+        DrumTrackType.HighTom => "#5856D6",    // Apple System Indigo
+        DrumTrackType.Rim => "#AF52DE",        // Apple System Purple
+        DrumTrackType.Cowbell => "#FF2D55",    // Apple System Pink
+        DrumTrackType.FmPerc => "#32ADE6",     // Apple System Cyan
+        _ => "#007AFF"
     };
 }
