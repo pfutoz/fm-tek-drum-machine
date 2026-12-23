@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FmDrumMachine.App/FmDrumMachine.App.csproj" />
+  </Folder>
+</Solution>

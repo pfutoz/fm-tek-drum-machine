@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FM-TEK ユーザーマニュアル &amp; ヘルプ (F1)</title>
+  <style>
+    :root {
+      --bg: #121418;
+      --panel: #1b1f27;
+      --card: #222733;
+      --border: #2e3542;
+      --text: #eceff4;
+      --muted: #9aa4b2;
+      --orange: #ff6b35;
+      --mint: #00d9a6;
+      --cyan: #38bdf8;
+      --amber: #f7b801;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      display: flex;
+      min-height: 100vh;
+    }
+    nav {
+      width: 260px;
+      flex-shrink: 0;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 24px 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .brand {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--orange);
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    nav a {
+      display: block;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      margin-bottom: 3px;
+      transition: background 0.15s, color 0.15s;
+    }
+    nav a:hover {
+      background: var(--card);
+      color: var(--text);
+    }
+    main {
+      flex: 1;
+      max-width: 1080px;
+      padding: 32px 42px 80px;
+    }
+    h1 {
+      font-size: 28px;
+      margin: 0 0 8px;
+      color: #fff;
+    }
+    h2 {
+      font-size: 20px;
+      margin: 44px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border);
+      color: var(--orange);
+    }
+    h3 {
+      font-size: 16px;
+      margin: 24px 0 10px;
+      color: var(--mint);
+    }
+    p { margin: 0 0 14px; }
+    .lead {
+      font-size: 15px;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--mint);
+      margin-right: 6px;
+    }
+    kbd {
+      display: inline-block;
+      padding: 2px 7px;
+      font-size: 12px;
+      font-family: Consolas, monospace;
+      background: #0d0f13;
+      border: 1px solid #444d5e;
+      border-bottom-width: 2px;
+      border-radius: 4px;
+      color: #fff;
+    }
+    figure {
+      margin: 18px 0 24px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+    figure img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      border: 1px solid #2a3140;
+      cursor: zoom-in;
+      transition: transform 0.15s;
+    }
+    figure img:hover { transform: scale(1.005); }
+    figcaption {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+      text-align: left;
+    }
+    .callout {
+      background: var(--card);
+      border-left: 4px solid var(--mint);
+      padding: 14px 18px;
+      border-radius: 0 6px 6px 0;
+      margin: 18px 0;
+    }
+    .callout.warn {
+      border-left-color: var(--amber);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 24px;
+      font-size: 13.5px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #161a21;
+      color: var(--cyan);
+      font-weight: 600;
+    }
+    tr:last-child td { border-bottom: none; }
+    .resource-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin: 14px 0;
+    }
+    .resource-card h4 {
+      margin: 0 0 6px;
+      color: var(--cyan);
+      font-size: 15.5px;
+    }
+    .resource-card a {
+      color: var(--orange);
+      word-break: break-all;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 960px) {
+      body { flex-direction: column; }
+      nav { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid var(--border); }
+      main { padding: 20px; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    /* Lightbox */
+    #lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+    #lightbox img {
+      max-width: 95vw;
+      max-height: 92vh;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 48px rgba(0,0,0,0.7);
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="brand">FM-TEK</div>
+    <div class="brand-sub">FM Drum Synth &amp; Step Sequencer<br/>ユーザーマニュアル (<kbd>F1</kbd>)</div>
+    <a href="#overview">1. はじめに・画面全体</a>
+    <a href="#transport">2. トランスポート＆プリセット</a>
+    <a href="#sequencer">3. ステップシーケンサー</a>
+    <a href="#fm-editor">4. FM音源ボイスエディター</a>
+    <a href="#fm-tips">5. FM打楽器の音作りコツ</a>
+    <a href="#samples">6. WAVサンプル＆ハイブリッド</a>
+    <a href="#presets">7. 内蔵キット＆パターン一覧</a>
+    <a href="#free-resources">8. フリー素材の所在・入手先</a>
+    <a href="#shortcuts">9. ショートカット早見表</a>
+  </nav>
+
+  <main>
+    <h1>FM-TEK ユーザーマニュアル</h1>
+    <p class="lead">
+      リアルタイムFM音源合成（10ボイス）とサンプル精度のステップシーケンサーを搭載した、Windowsネイティブのドラムマシンアプリです。
+      アプリ画面で <kbd>F1</kbd> キーを押すか、右上の <strong>? Help (F1)</strong> ボタンからいつでもこのマニュアルを開けます。（画像はクリックで拡大できます）
+    </p>
+
+    <div class="callout">
+      <span class="badge">TIP</span>
+      まずは <kbd>Space</kbd> キーで再生し、上部の <strong>KIT</strong>（5種類）と <strong>PATTERN</strong>（10種類）を切り替えながら、下部スライダーや <strong>🎲（ダイス）</strong> を触ってみてください！リアルタイムにFM打楽器の音が変化します。
+    </div>
+
+    <!-- SECTION 1 -->
+    <h2 id="overview">1. はじめに・画面全体構成</h2>
+    <p>
+      FM-TEK の画面は、操作のわかりやすさを最優先した <strong>3段構成</strong> です。
+    </p>
+    <ul>
+      <li><strong>上段（トランスポート＆プリセットバー）</strong>：再生/停止、BPM、Swing、16/32ステップ切替、キット/パターン選択、JSON保存、WAV書き出し</li>
+      <li><strong>中段（10トラック・ステップシーケンサー）</strong>：パッド試聴、Mute/Solo、WAV読み込み、🎲ランダム、16/32ステップ打ち込みグリッド</li>
+      <li><strong>下段（FMボイスエディター＆波形プレビュー）</strong>：選択中トラックのFMパラメータ調整、音源モード切替（FM / WAV / Hybrid）、リアルタイム合成波形表示</li>
+    </ul>
+    <figure>
+      <img src="images/01-overview.png" alt="FM-TEK 画面全体" />
+      <figcaption>図1：FM-TEK のメイン画面（FM Techno キット ＋ 4-on-the-Floor Techno パターン）</figcaption>
+    </figure>
+
+    <!-- SECTION 2 -->
+    <h2 id="transport">2. 上部トランスポート＆プリセットバー</h2>
+    <figure>
+      <img src="images/02-transport-bar.png" alt="トランスポートバー拡大" />
+      <figcaption>図2：上部トランスポート・プリセット・書き出しバー</figcaption>
+    </figure>
+    <table>
+      <thead>
+        <tr><th>コントロール</th><th>機能</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>▶ PLAY / ■ STOP</strong></td><td>シーケンサーの再生／停止（<kbd>Space</kbd> キーでも操作可能）</td></tr>
+        <tr><td><strong>BPM (40–240)</strong></td><td>テンポをリアルタイムに変更します</td></tr>
+        <tr><td><strong>SWING (0–75%)</strong></td><td>偶数16分音符のタイミングを後ろにずらし、ハウスやUKG風の跳ねたグルーヴを作ります</td></tr>
+        <tr><td><strong>16 ST / 32 ST・A / B</strong></td><td>16ステップ（1小節）と32ステップ（2小節）を切り替えます。32ステップ時は A（1–16）と B（17–32）を表示切替できます</td></tr>
+        <tr><td><strong>KIT ＋ 🎲</strong></td><td>5種類の内蔵FMドラムキットを選択します。隣の 🎲 で全10トラックのFM音色を一括ランダム生成します</td></tr>
+        <tr><td><strong>PATTERN ＋ Clear</strong></td><td>10種類の内蔵リズムパターンを選択します。Clear で現在のパターンを白紙にします</td></tr>
+        <tr><td><strong>Save / Load</strong></td><td>現在のキット＋パターンを JSON ファイルとして保存・読み込みします</td></tr>
+        <tr><td><strong>WAV Loop / WAV Hit</strong></td><td>現在のパターンを2小節ステレオWAVとして書き出し（WAV Loop）、または選択中ドラムの単発音をモノラルWAV書き出し（WAV Hit）します</td></tr>
+        <tr><td><strong>VOL / ? Help (F1)</strong></td><td>マスター音量調整と、本HTMLヘルプの呼び出し</td></tr>
+      </tbody>
+    </table>
+
+    <!-- SECTION 3 -->
+    <h2 id="sequencer">3. 10トラック・ステップシーケンサー</h2>
+    <p>
+      10種類のドラムトラック（<code>BD</code> キック / <code>SD</code> スネア / <code>CP</code> クラップ / <code>CH</code> クローズハット / <code>OH</code> オープンハット / <code>LT</code> ロータム / <code>HT</code> ハイタム / <code>RM</code> リム / <code>CB</code> カウベル / <code>PC</code> FMパーカッション）が縦に並び、右側に16ステップのグリッドが配置されています。
+      <code>CH</code>（クローズハット）が鳴ると <code>OH</code>（オープンハット）の余韻を自動でカット（チョーク）します。
+    </p>
+    <figure>
+      <img src="images/03-sequencer-techno.png" alt="ステップシーケンサー（テクノパターン）" />
+      <figcaption>図3：10トラック・ステップシーケンサー。左側のパッドをクリックすると音を試聴＆下部エディターで選択できます。<code>▲</code> はアクセント、<code>·</code> はゴーストノートです。</figcaption>
+    </figure>
+
+    <h3>ロール（SubStep）と発音確率（Probability）</h3>
+    <p>
+      ステップを <kbd>Shift</kbd> + クリックすると <strong>2x / 3x / 4x の連打ロール・フラム</strong> を設定でき、<kbd>Ctrl</kbd> + クリックすると <strong>発音確率（100% / 75% / 50% / 25%）</strong> を設定できます。トラップの高速ハットや、毎回微妙に変化するIDM/グリッチ系ビートが簡単に作れます。
+    </p>
+    <figure>
+      <img src="images/06-sequencer-idm-rolls.png" alt="IDM/Glitchパターンでのロールと確率表示" />
+      <figcaption>図4：内蔵パターン「IDM / Glitch FM」。<code>2x</code> / <code>3x</code> のロール表示や <code>80%</code> / <code>65%</code> などの発音確率が一目でわかります。</figcaption>
+    </figure>
+
+    <h3>32ステップ（2小節）拡張モード</h3>
+    <p>
+      上部の <strong>16 ST</strong> ボタンを押すと <strong>32 ST</strong> に切り替わり、2小節目にフィルインを入れた展開のあるパターンが作れます（初回切替時は1小節目の内容が自動で2小節目にコピーされます）。
+    </p>
+    <figure>
+      <img src="images/07-sequencer-32steps.png" alt="32ステップモードのPage B表示" />
+      <figcaption>図5：32ステップモードで Page B（ステップ 17〜32）を表示している状態</figcaption>
+    </figure>
+
+    <!-- SECTION 4 -->
+    <h2 id="fm-editor">4. FM音源ボイスエディター＆波形プレビュー</h2>
+    <p>
+      シーケンサー左側のトラックパッドをクリックして選択すると、下部パネルでそのドラムのFM合成パラメータをリアルタイムに調整できます。右側の <strong>WAVEFORM PREVIEW</strong> には、スライダーを動かした瞬間の合成波形が即座に描画されます。
+    </p>
+
+    <figure>
+      <img src="images/04-fm-editor-kick.png" alt="BD FM Kick のエディター画面" />
+      <figcaption>図6：<code>BD — FM Kick</code> の編集画面。<code>Pitch Env</code> と <code>FM Depth</code> で芯のあるテクノキックを作り、右側に太い低域波形が表示されています。</figcaption>
+    </figure>
+
+    <figure>
+      <img src="images/05-fm-editor-hat.png" alt="CH Closed Hat のエディター画面" />
+      <figcaption>図7：<code>CH — Closed Hat</code> の編集画面。6オペレーターの非整数比FM金属クラスタ＋ハイパスフィルターにより、サンプル不要で鋭い金属的ハットを合成します。</figcaption>
+    </figure>
+
+    <figure>
+      <img src="images/08-fm-editor-perc-md.png" alt="MD Chiptune FM の FM Perc エディター" />
+      <figcaption>図8：<code>MD / Chiptune FM</code> キットの <code>PC — FM Perc / Zap</code>。大きなピッチドロップ（42st）と深いFM変調（Depth 8.5）で硬質なFMザップ音を生成します。</figcaption>
+    </figure>
+
+    <!-- SECTION 5 -->
+    <h2 id="fm-tips">5. FM打楽器パラメータ解説＆音作りのコツ</h2>
+    <table>
+      <thead>
+        <tr><th>パラメータ</th><th>役割</th><th>音作りのヒント</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Pitch (Hz)</strong></td><td>キャリア基本周波数</td><td>キックは 42–60Hz、スネアは 160–240Hz、ハット/ベルは 450–800Hz が目安</td></tr>
+        <tr><td><strong>Decay (ms)</strong></td><td>音量の減衰時間</td><td>短くするとタイト・ミニマル、長くすると重厚・アンビエント寄りに</td></tr>
+        <tr><td><strong>Pitch Env / P.Env Decay</strong></td><td>発音直後のピッチドロップ量と速さ</td><td>打楽器の「アタック感・パンチ」の要。キックやタム、FMザップで特に効果的</td></tr>
+        <tr><td><strong>FM Ratio</strong></td><td>モジュレーター周波数比</td><td><strong>整数（1.0, 2.0, 3.0）</strong>は木質・音階的、<strong>非整数（1.41, 2.73, 3.14 等）</strong>は金属・ベル・インダストリアル系になります</td></tr>
+        <tr><td><strong>FM Depth</strong></td><td>FM変調の深さ（変調指数）</td><td>上げるほど倍音が増えて硬質・金属的・攻撃的なFMサウンドになります</td></tr>
+        <tr><td><strong>FM Decay</strong></td><td>FM変調の減衰時間</td><td>短め（15–40ms）にするとアタックだけ硬く抜ける音に、長めにすると金属的な余韻が残ります</td></tr>
+        <tr><td><strong>Noise Mix</strong></td><td>ホワイトノイズ混合量</td><td>スネアのスナッピー感、クラップの広がり、ハットのシャリ感の調整に使用</td></tr>
+        <tr><td><strong>Tone / Filter</strong></td><td>トーンフィルター</td><td>ハットはハイパス、クラップはバンドパス、その他はローパスとして動作</td></tr>
+        <tr><td><strong>Drive</strong></td><td>サチュレーション（歪み）</td><td>上げると太さと音圧が増し、ハードテクノやメガドライブ風のザラつきが出ます</td></tr>
+        <tr><td><strong>Duck (Kick)</strong></td><td>キック連動サイドチェイン</td><td>キックが鳴った瞬間にそのトラックの音量を自動で下げ、ダンスミュージック特有のうねりを作ります</td></tr>
+      </tbody>
+    </table>
+
+    <!-- SECTION 6 -->
+    <h2 id="samples">6. 手持ちWAVサンプル読み込み＆ハイブリッド合成</h2>
+    <p>
+      FM-TEK はFMシンセ音源だけでも完結していますが、お好みのフリーWAVサンプル（<code>.wav</code> / <code>.mp3</code> / <code>.aiff</code>）を各トラックへ簡単に読み込めます。
+    </p>
+    <ol>
+      <li>エクスプローラーから音声ファイルを <strong>任意のトラック行にドラッグ＆ドロップ</strong>（またはトラック横の <strong>WAV</strong> ボタン／下部の <strong>Load WAV...</strong> ボタンをクリック）。</li>
+      <li>自動的に <strong>Hybrid Mix</strong> モードになり、FM合成音とWAVサンプルを重ね鳴らしできます。</li>
+      <li>下部パネルの <strong>SOURCE</strong> から <code>FM Synth</code>（FMのみ）／<code>WAV Sample</code>（サンプルのみ）／<code>Hybrid Mix</code>（FM＋サンプル合成）をいつでも切替可能です。</li>
+    </ol>
+    <figure>
+      <img src="images/09-hybrid-sample.png" alt="Hybrid Mix モードの画面" />
+      <figcaption>図9：<code>SOURCE</code> を <strong>Hybrid Mix</strong> にしてWAVサンプルを読み込んだ状態。不要になった場合は右側の <code>✕</code> ボタンで解除できます。</figcaption>
+    </figure>
+
+    <!-- SECTION 7 -->
+    <h2 id="presets">7. 内蔵キット（5種）＆パターン（10種）一覧</h2>
+    <figure>
+      <img src="images/10-industrial-kit.png" alt="Industrial Metal キット＋Mute/Solo状態" />
+      <figcaption>図10：<code>Industrial Metal</code> キット＋<code>Hard Acid / Industrial</code> パターン。<code>M</code>（Mute・赤）や <code>S</code>（Solo・黄）で特定トラックだけを確認できます。</figcaption>
+    </figure>
+    <div class="grid-2">
+      <div>
+        <h3>内蔵FMドラムキット（5種）</h3>
+        <ul>
+          <li><strong>FM Techno</strong>：硬く抜けるFMキックと鋭い金属ハット</li>
+          <li><strong>DX Electro</strong>：80s/90s Yamaha DX系エレクトロファンク</li>
+          <li><strong>MD / Chiptune FM</strong>：メガドライブ（YM2612）風のザラついたFM音</li>
+          <li><strong>Industrial Metal</strong>：高変調・非整数比の金属音と歪みキック</li>
+          <li><strong>Minimal Deep</strong>：サブ寄りの丸いFMキックと繊細なクリック系</li>
+        </ul>
+      </div>
+      <div>
+        <h3>内蔵ドラムパターン（10種）</h3>
+        <ul>
+          <li><strong>4-on-the-Floor Techno</strong> (132 BPM)</li>
+          <li><strong>Hard Acid / Industrial</strong> (140 BPM)</li>
+          <li><strong>Minimal Hypnotic</strong> (128 BPM / Swing 12%)</li>
+          <li><strong>Electro Funk</strong> (118 BPM / Swing 8%)</li>
+          <li><strong>Breakbeat / Jungle</strong> (160 BPM)</li>
+          <li><strong>House Groove (Swing)</strong> (124 BPM / Swing 32%)</li>
+          <li><strong>UK Garage / 2-Step</strong> (134 BPM / Swing 42%)</li>
+          <li><strong>Trap / Halftime</strong> (140 BPM / ロール入り)</li>
+          <li><strong>IDM / Glitch FM</strong> (138 BPM / 確率＆ロール活用)</li>
+          <li><strong>Empty (Init)</strong> (128 BPM / 白紙)</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- SECTION 8 -->
+    <h2 id="free-resources">8. フリー素材・外部ドラムサンプルの所在と入手ガイド</h2>
+    <div class="callout warn">
+      <strong>音源とライセンスに関する明記：</strong>
+      本アプリ（FM-TEK）に標準搭載されているドラム音色は、<strong>すべてC#のリアルタイムFM音声合成DSPによる完全オリジナル生成音</strong>であり、第三者の音声サンプルファイルは一切同梱していません。
+      外部サンプルを追加・レイヤーして楽しみたい場合は、以下のフリー素材サイト（CC0 / オープンライセンス中心）をご活用ください。ご利用時は必ず各配布元の最新ライセンス表記をご確認ください。
+    </div>
+
+    <div class="resource-card">
+      <h4>① Dustyroom「Fake Acoustic Drum Kit」（FM8製・CC0 パブリックドメイン）</h4>
+      <p>
+        Native Instruments の名機FMシンセ <strong>FM8</strong> のみを使って制作された、<strong>504音以上の純FMドラム＆パーカッションWAVパック</strong>（24-bit/48kHz）です。キック、スネア、リム、ハット、タム、シェイカーなどが揃っており、ライセンスは <strong>Creative Commons Zero (CC0)</strong>（商用利用可・クレジット不要）として公開されています。
+      </p>
+      <p>
+        ・紹介記事（Producer Spot）：<a href="https://www.producerspot.com/" target="_blank" rel="noopener">https://www.producerspot.com/</a>（サイト内で <code>Fake Acoustic Drum Kit</code> を検索）<br/>
+        ・紹介記事（Bedroom Producers Blog）：<a href="https://bedroomproducersblog.com/" target="_blank" rel="noopener">https://bedroomproducersblog.com/</a>（サイト内で <code>Dustyroom Fake Acoustic Drum Kit</code> を検索）
+      </p>
+    </div>
+
+    <div class="resource-card">
+      <h4>② Freesound.org（CC0 フィルタでFM打楽器ワンショットを検索）</h4>
+      <p>
+        世界中のサウンドクリエイターが投稿する巨大フリー音源データベースです。ライセンスフィルタを <strong>Creative Commons 0 (CC0)</strong> に絞ることで、Elektron Digitone や Yamaha DX7 等の実機FMシンセから録音されたワンショット素材を安全に入手できます。
+      </p>
+      <p>
+        ・FMドラム検索（CC0限定）：<a href="https://freesound.org/search/?q=fm+drum&amp;f=license%3A%22Creative+Commons+0%22" target="_blank" rel="noopener">https://freesound.org/search/?q=fm+drum&amp;f=license%3A%22Creative+Commons+0%22</a><br/>
+        ・FMパーカッション検索（CC0限定）：<a href="https://freesound.org/search/?q=fm+percussion&amp;f=license%3A%22Creative+Commons+0%22" target="_blank" rel="noopener">https://freesound.org/search/?q=fm+percussion&amp;f=license%3A%22Creative+Commons+0%22</a>
+      </p>
+    </div>
+
+    <div class="resource-card">
+      <h4>③ GitHub オープンソース・ドラムサンプル集（CC0 / MIT）</h4>
+      <p>
+        Webドラムマシンやゲーム開発者向けに、<code>kicks/</code>・<code>snares/</code>・<code>hats/</code>・<code>percs/</code> フォルダごとに整理されたオープンソースのWAVサンプル集が多数公開されています。
+      </p>
+      <p>
+        ・GitHub検索（CC0 ドラムサンプル）：<a href="https://github.com/search?q=free+drum+samples+CC0&amp;type=repositories" target="_blank" rel="noopener">https://github.com/search?q=free+drum+samples+CC0&amp;type=repositories</a>
+      </p>
+    </div>
+
+    <!-- SECTION 9 -->
+    <h2 id="shortcuts">9. キーボードショートカット＆マウス操作早見表</h2>
+    <table>
+      <thead>
+        <tr><th>操作</th><th>動作</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><kbd>F1</kbd></td><td>このHTMLヘルプを既定のブラウザで開く</td></tr>
+        <tr><td><kbd>Space</kbd></td><td>シーケンサーの再生 / 停止</td></tr>
+        <tr><td><kbd>1</kbd> 〜 <kbd>9</kbd>, <kbd>0</kbd></td><td>トラック 1（BD）〜 10（PC）を選択して即座に試聴（パッド演奏）</td></tr>
+        <tr><td>ステップを <strong>左クリック</strong></td><td>ベロシティ切替：Off → Normal → Accent (<code>▲</code>) → Ghost (<code>·</code>) → Off</td></tr>
+        <tr><td>ステップを <strong>右クリック</strong></td><td>ステップを即座に消去（Off）</td></tr>
+        <tr><td>ステップを <kbd>Shift</kbd> + <strong>左クリック</strong></td><td>ロール／フラム（SubStep）切替：1x → 2x → 3x → 4x</td></tr>
+        <tr><td>ステップを <kbd>Ctrl</kbd> + <strong>左クリック</strong></td><td>発音確率（Probability）切替：100% → 75% → 50% → 25%</td></tr>
+        <tr><td>トラック行へ <strong>WAVドラッグ＆ドロップ</strong></td><td>そのトラックへ手持ちWAVサンプルを読み込み（自動でHybridモードへ）</td></tr>
+      </tbody>
+    </table>
+  </main>
+
+  <div id="lightbox" onclick="this.style.display='none'">
+    <img id="lightbox-img" src="" alt="拡大プレビュー" />
+  </div>
+
+  <script>
+    document.querySelectorAll('figure img').forEach(img => {
+      img.addEventListener('click', () => {
+        const lb = document.getElementById('lightbox');
+        document.getElementById('lightbox-img').src = img.src;
+        lb.style.display = 'flex';
+      });
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') document.getElementById('lightbox').style.display = 'none';
+    });
+  </script>
+</body>
+</html>
