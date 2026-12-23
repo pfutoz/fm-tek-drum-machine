@@ -1,13 +1,16 @@
 ﻿<Window x:Class="FmDrumMachine.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="FM-TEK — FM Drum Synthesizer &amp; Step Sequencer"
-        Height="870" Width="1340"
-        MinHeight="750" MinWidth="1120"
+        Title="FM-TEK DX7 — 6-Op FM Drum Synthesizer &amp; Step Sequencer"
+        Height="900" Width="1360"
+        MinHeight="780" MinWidth="1160"
         Background="{StaticResource MacWindowBg}"
         Foreground="{StaticResource MacTextPrimary}"
         FontFamily="Segoe UI Variable, Segoe UI, Yu Gothic UI"
         WindowStartupLocation="CenterScreen"
+        AllowDrop="True"
+        DragOver="Window_DragOver"
+        Drop="Window_Drop"
         PreviewKeyDown="Window_KeyDown"
         Loaded="Window_Loaded"
         Closing="Window_Closing">
@@ -16,7 +19,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="248"/>
+            <RowDefinition Height="272"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
@@ -25,37 +28,36 @@
                 BorderBrush="{StaticResource MacBorderSubtle}" BorderThickness="1" CornerRadius="10"
                 Padding="14,10" Margin="0,0,0,10" Effect="{StaticResource MacCardShadow}">
             <StackPanel>
-                <!-- Top Row: macOS Window Accents, Transport, Tempo, Swing, Segmented Steps, Master Vol, Help -->
+                <!-- Row 0A: Brand, Transport, Tempo, Swing, Steps, Master Vol, Help -->
                 <DockPanel LastChildFill="False" Margin="0,0,0,8">
                     <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
-                        <!-- Subtle macOS-style accent dots + App Title -->
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
                             <Ellipse Width="10" Height="10" Fill="#FF5F56" Stroke="#E0443E" StrokeThickness="0.5" Margin="0,0,6,0"/>
                             <Ellipse Width="10" Height="10" Fill="#FFBD2E" Stroke="#DEA123" StrokeThickness="0.5" Margin="0,0,6,0"/>
                             <Ellipse Width="10" Height="10" Fill="#27C93F" Stroke="#1AAB29" StrokeThickness="0.5" Margin="0,0,10,0"/>
                             <TextBlock Text="FM-TEK" FontSize="16" FontWeight="Bold" Foreground="{StaticResource MacTextPrimary}" VerticalAlignment="Center"/>
+                            <Border Background="#E8F2FF" CornerRadius="4" Padding="5,1" Margin="6,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="DX7 6-OP" FontSize="10" FontWeight="Bold" Foreground="{StaticResource MacAccentBlue}"/>
+                            </Border>
                         </StackPanel>
 
-                        <Button x:Name="PlayStopButton" Content="▶  Play" Width="92" Height="28"
-                                Style="{StaticResource MacPrimaryButton}" Click="PlayStopButton_Click" Margin="0,0,16,0"/>
+                        <Button x:Name="PlayStopButton" Content="▶  Play" Width="90" Height="28"
+                                Style="{StaticResource MacPrimaryButton}" Click="PlayStopButton_Click" Margin="0,0,14,0"/>
 
-                        <TextBlock Text="Tempo" Foreground="{StaticResource MacTextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0" FontSize="12"/>
-                        <Slider x:Name="BpmSlider" Minimum="40" Maximum="240" Value="132" Width="106" ValueChanged="BpmSlider_ValueChanged"/>
-                        <Border Background="#EFEFF4" CornerRadius="5" Padding="6,2" Margin="6,0,16,0">
-                            <TextBlock x:Name="BpmText" Text="132" Width="28" TextAlignment="Center" FontWeight="SemiBold" FontSize="12"/>
+                        <TextBlock Text="Tempo" Foreground="{StaticResource MacTextSecondary}" VerticalAlignment="Center" Margin="0,0,5,0" FontSize="12"/>
+                        <Slider x:Name="BpmSlider" Minimum="40" Maximum="240" Value="134" Width="100" ValueChanged="BpmSlider_ValueChanged"/>
+                        <Border Background="#EFEFF4" CornerRadius="5" Padding="6,2" Margin="5,0,14,0">
+                            <TextBlock x:Name="BpmText" Text="134" Width="28" TextAlignment="Center" FontWeight="SemiBold" FontSize="12"/>
                         </Border>
 
-                        <TextBlock Text="Swing" Foreground="{StaticResource MacTextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0" FontSize="12"/>
-                        <Slider x:Name="SwingSlider" Minimum="0" Maximum="75" Value="0" Width="86" ValueChanged="SwingSlider_ValueChanged"/>
-                        <Border Background="#EFEFF4" CornerRadius="5" Padding="6,2" Margin="6,0,16,0">
-                            <TextBlock x:Name="SwingText" Text="0%" Width="28" TextAlignment="Center" FontWeight="SemiBold" FontSize="12"/>
+                        <TextBlock Text="Swing" Foreground="{StaticResource MacTextSecondary}" VerticalAlignment="Center" Margin="0,0,5,0" FontSize="12"/>
+                        <Slider x:Name="SwingSlider" Minimum="0" Maximum="75" Value="16" Width="80" ValueChanged="SwingSlider_ValueChanged"/>
+                        <Border Background="#EFEFF4" CornerRadius="5" Padding="6,2" Margin="5,0,14,0">
+                            <TextBlock x:Name="SwingText" Text="16%" Width="28" TextAlignment="Center" FontWeight="SemiBold" FontSize="12"/>
                         </Border>
 
-                        <!-- macOS Segmented Control for Steps / Pages -->
-                        <Border Background="{StaticResource MacSegmentTrackBg}" CornerRadius="7" Padding="2" Margin="0,0,8,0">
-                            <StackPanel Orientation="Horizontal">
-                                <Button x:Name="StepCountButton" Content="16 Steps" Height="24" Padding="10,0" BorderThickness="0" Click="StepCountButton_Click" ToolTip="Toggle 16 / 32 steps"/>
-                            </StackPanel>
+                        <Border Background="{StaticResource MacSegmentTrackBg}" CornerRadius="7" Padding="2" Margin="0,0,6,0">
+                            <Button x:Name="StepCountButton" Content="32 Steps" Height="24" Padding="10,0" BorderThickness="0" Click="StepCountButton_Click" ToolTip="Toggle 16 / 32 steps"/>
                         </Border>
                         <Border Background="{StaticResource MacSegmentTrackBg}" CornerRadius="7" Padding="2">
                             <StackPanel Orientation="Horizontal">
@@ -67,31 +69,34 @@
 
                     <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
                         <TextBlock Text="Master" Foreground="{StaticResource MacTextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0" FontSize="12"/>
-                        <Slider x:Name="MasterVolSlider" Minimum="0" Maximum="1.2" Value="0.85" Width="88" ValueChanged="MasterVolSlider_ValueChanged" Margin="0,0,14,0"/>
+                        <Slider x:Name="MasterVolSlider" Minimum="0" Maximum="1.2" Value="0.85" Width="84" ValueChanged="MasterVolSlider_ValueChanged" Margin="0,0,12,0"/>
                         <Button Content="?  Help (F1)" Height="28" Padding="12,4" Click="HelpButton_Click" ToolTip="Open HTML Help (F1)"/>
                     </StackPanel>
                 </DockPanel>
 
-                <!-- Hairline Divider -->
                 <Border Height="1" Background="#E8E8ED" Margin="0,0,0,8"/>
 
-                <!-- Second Row: Kit, Pattern, Save/Load, WAV Export -->
+                <!-- Row 0B: Kit, Pattern, MIDI Import, .syx Load, Save/Load, WAV Export -->
                 <DockPanel LastChildFill="False">
                     <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
-                        <TextBlock Text="Drum Kit" Foreground="{StaticResource MacTextSecondary}" VerticalAlignment="Center" Margin="0,0,7,0" FontSize="12"/>
-                        <ComboBox x:Name="KitCombo" Width="174" Height="27" SelectionChanged="KitCombo_SelectionChanged" Margin="0,0,6,0"/>
-                        <Button Content="🎲 Random Kit" Height="27" Click="RandomizeKitButton_Click" ToolTip="Randomize all 10 FM drum voices" Margin="0,0,18,0"/>
+                        <TextBlock Text="Kit" Foreground="{StaticResource MacTextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0" FontSize="12"/>
+                        <ComboBox x:Name="KitCombo" Width="156" Height="27" SelectionChanged="KitCombo_SelectionChanged" Margin="0,0,4,0"/>
+                        <Button Content="🎲" Width="30" Height="27" Padding="0" Click="RandomizeKitButton_Click" ToolTip="Randomize all 10 DX7 voices" Margin="0,0,12,0"/>
 
-                        <TextBlock Text="Pattern" Foreground="{StaticResource MacTextSecondary}" VerticalAlignment="Center" Margin="0,0,7,0" FontSize="12"/>
-                        <ComboBox x:Name="PatternCombo" Width="228" Height="27" SelectionChanged="PatternCombo_SelectionChanged" Margin="0,0,6,0"/>
-                        <Button Content="Clear" Height="27" Click="ClearPatternButton_Click" ToolTip="Clear current pattern"/>
+                        <TextBlock Text="Pattern" Foreground="{StaticResource MacTextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0" FontSize="12"/>
+                        <ComboBox x:Name="PatternCombo" Width="212" Height="27" SelectionChanged="PatternCombo_SelectionChanged" Margin="0,0,4,0"/>
+                        <Button Content="Load .mid" Height="27" Padding="9,4" Click="LoadMidiButton_Click" ToolTip="Import standard MIDI (.mid) drum pattern" Margin="0,0,4,0"/>
+                        <Button Content="Clear" Height="27" Padding="9,4" Click="ClearPatternButton_Click" ToolTip="Clear current pattern" Margin="0,0,12,0"/>
+
+                        <Button Content="Load .syx" Height="27" Padding="9,4" Click="LoadSyxFileButton_Click" ToolTip="Load external DX7 .syx cartridge (32 voices)" Margin="0,0,4,0"/>
+                        <Button Content=".syx Folder" Height="27" Padding="9,4" Click="LoadSyxFolderButton_Click" ToolTip="Load all DX7 .syx cartridges in a folder"/>
                     </StackPanel>
 
                     <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
-                        <Button Content="Save JSON" Height="27" Click="SaveJsonButton_Click" Margin="0,0,6,0" ToolTip="Save Kit + Pattern as JSON"/>
-                        <Button Content="Load JSON" Height="27" Click="LoadJsonButton_Click" Margin="0,0,12,0" ToolTip="Load Kit + Pattern from JSON"/>
-                        <Button Content="Export Loop WAV" Height="27" Click="ExportLoopWavButton_Click" Margin="0,0,6,0" ToolTip="Export 2-bar pattern loop as WAV"/>
-                        <Button Content="Export Hit WAV" Height="27" Click="ExportHitWavButton_Click" ToolTip="Export selected drum voice one-shot as WAV"/>
+                        <Button Content="Save" Height="27" Padding="9,4" Click="SaveJsonButton_Click" Margin="0,0,4,0" ToolTip="Save Kit + Pattern as JSON"/>
+                        <Button Content="Load" Height="27" Padding="9,4" Click="LoadJsonButton_Click" Margin="0,0,8,0" ToolTip="Load Kit + Pattern from JSON"/>
+                        <Button Content="WAV Loop" Height="27" Padding="9,4" Click="ExportLoopWavButton_Click" Margin="0,0,4,0" ToolTip="Export 2-bar pattern loop as WAV"/>
+                        <Button Content="WAV Hit" Height="27" Padding="9,4" Click="ExportHitWavButton_Click" ToolTip="Export selected drum voice one-shot as WAV"/>
                     </StackPanel>
                 </DockPanel>
             </StackPanel>
@@ -112,72 +117,101 @@
             </Grid>
         </Border>
 
-        <!-- ROW 2: SELECTED VOICE FM INSPECTOR CARD -->
+        <!-- ROW 2: DX7 6-OP CARTRIDGE BROWSER & VOICE INSPECTOR CARD -->
         <Border x:Name="VoiceEditorBorder" Grid.Row="2" Background="{StaticResource MacCardBg}"
                 BorderBrush="{StaticResource MacBorderSubtle}" BorderThickness="1" CornerRadius="10"
-                Padding="14,12" Margin="0,0,0,8" Effect="{StaticResource MacCardShadow}">
+                Padding="14,10" Margin="0,0,0,8" Effect="{StaticResource MacCardShadow}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="268"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- Left: Voice Header + 2x6 FM Parameter Cards -->
+                <!-- Left: DX7 Cartridge/Patch Header + Segmented Tabs (Quick Macro / 6-Op Inspector) -->
                 <Grid Grid.Column="0" Margin="0,0,14,0">
                     <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                    <!-- Header Row 1: Track + DX7 Cartridge & Patch Live Browser -->
+                    <DockPanel Grid.Row="0" Margin="0,0,0,6">
                         <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
                             <Border x:Name="SelectedTrackBadge" Width="10" Height="22" CornerRadius="5" Background="{StaticResource MacAccentBlue}" Margin="0,0,8,0"/>
-                            <TextBlock x:Name="SelectedVoiceTitle" Text="BD — FM Kick" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                            <TextBlock x:Name="SelectedVoiceTitle" Text="BD — CYBER KICK" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center" Width="168" TextTrimming="CharacterEllipsis"/>
 
-                            <!-- Live FM Sound Preset Browser (works while looping!) -->
-                            <TextBlock Text="Sound" Foreground="{StaticResource MacTextSecondary}" FontSize="12" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                            <Button Content="◀" Width="26" Height="27" Padding="0" Click="PrevVoicePresetButton_Click" ToolTip="Previous FM sound (live while playing)" Margin="0,0,3,0"/>
-                            <ComboBox x:Name="VoicePresetCombo" Width="148" Height="27" SelectionChanged="VoicePresetCombo_SelectionChanged" Margin="0,0,3,0"/>
-                            <Button Content="▶" Width="26" Height="27" Padding="0" Click="NextVoicePresetButton_Click" ToolTip="Next FM sound (live while playing)" Margin="0,0,10,0"/>
+                            <TextBlock Text="Cart" Foreground="{StaticResource MacTextSecondary}" FontSize="11.5" VerticalAlignment="Center" Margin="4,0,4,0"/>
+                            <Button Content="◀" Width="24" Height="26" Padding="0" Click="PrevCartButton_Click" ToolTip="Previous .syx Cartridge" Margin="0,0,2,0"/>
+                            <ComboBox x:Name="CartridgeCombo" Width="165" Height="26" SelectionChanged="CartridgeCombo_SelectionChanged" Margin="0,0,2,0"/>
+                            <Button Content="▶" Width="24" Height="26" Padding="0" Click="NextCartButton_Click" ToolTip="Next .syx Cartridge" Margin="0,0,10,0"/>
 
-                            <TextBlock Text="Source" Foreground="{StaticResource MacTextSecondary}" FontSize="12" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                            <ComboBox x:Name="SourceModeCombo" Width="104" Height="27" SelectionChanged="SourceModeCombo_SelectionChanged" Margin="0,0,6,0">
-                                <ComboBoxItem Content="FM Synth" Tag="FmSynth"/>
-                                <ComboBoxItem Content="WAV Sample" Tag="Sample"/>
-                                <ComboBoxItem Content="Hybrid Mix" Tag="Hybrid"/>
-                            </ComboBox>
-
-                            <Button Content="WAV..." Height="27" Padding="8,4" Click="LoadVoiceWavButton_Click" Margin="0,0,3,0" ToolTip="Load WAV sample"/>
-                            <Button x:Name="PrevWavButton" Content="◀" Width="24" Height="27" Padding="0" Click="PrevWavFileButton_Click" ToolTip="Previous WAV in same folder (live)" Margin="0,0,2,0"/>
-                            <Button x:Name="NextWavButton" Content="▶" Width="24" Height="27" Padding="0" Click="NextWavFileButton_Click" ToolTip="Next WAV in same folder (live)" Margin="0,0,3,0"/>
-                            <Button x:Name="ClearWavButton" Content="✕" Width="24" Height="27" Padding="0" Click="ClearVoiceWavButton_Click" ToolTip="Clear loaded sample" Margin="0,0,6,0"/>
-                            <TextBlock x:Name="SampleNameText" Text="Drop .wav" Foreground="{StaticResource MacTextSecondary}"
-                                       FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="120"/>
+                            <TextBlock Text="Patch" Foreground="{StaticResource MacTextSecondary}" FontSize="11.5" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                            <Button Content="◀" Width="24" Height="26" Padding="0" Click="PrevPatchButton_Click" ToolTip="Previous DX7 Patch (live while playing)" Margin="0,0,2,0"/>
+                            <ComboBox x:Name="PatchCombo" Width="156" Height="26" SelectionChanged="PatchCombo_SelectionChanged" Margin="0,0,2,0"/>
+                            <Button Content="▶" Width="24" Height="26" Padding="0" Click="NextPatchButton_Click" ToolTip="Next DX7 Patch (live while playing)"/>
                         </StackPanel>
 
                         <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
-                            <Button Content="▶ Audition" Height="27" Padding="9,4" Click="AuditionVoiceButton_Click" Margin="0,0,5,0"/>
-                            <Button Content="🎲 Dice" Height="27" Padding="9,4" Click="RandomizeSelectedVoiceButton_Click" Margin="0,0,5,0"/>
-                            <Button Content="Reset" Height="27" Padding="9,4" Click="ResetVoiceButton_Click"/>
+                            <Button Content="▶ Audition" Height="26" Padding="9,3" Click="AuditionVoiceButton_Click" Margin="0,0,4,0"/>
+                            <Button Content="🎲 Dice" Height="26" Padding="9,3" Click="RandomizeSelectedVoiceButton_Click" Margin="0,0,4,0"/>
+                            <Button Content="Export .syx" Height="26" Padding="9,3" Click="ExportSyxButton_Click" ToolTip="Export current DX7 voice as standard .syx file"/>
                         </StackPanel>
                     </DockPanel>
 
-                    <UniformGrid x:Name="VoiceParamsGrid" Grid.Row="1" Rows="2" Columns="6"/>
+                    <!-- Header Row 2: Editor Tab Switcher + Source Mode + WAV Controls -->
+                    <DockPanel Grid.Row="1" Margin="0,0,0,8">
+                        <Border DockPanel.Dock="Left" Background="{StaticResource MacSegmentTrackBg}" CornerRadius="7" Padding="2">
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="TabMacroButton" Content="Quick &amp; Macro" Height="23" Padding="11,0" BorderThickness="0" Click="TabMacroButton_Click" Margin="0,0,2,0"/>
+                                <Button x:Name="TabOpsButton" Content="6-Op Inspector (OP1–OP6)" Height="23" Padding="11,0" BorderThickness="0" Click="TabOpsButton_Click"/>
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                            <TextBlock Text="Source" Foreground="{StaticResource MacTextSecondary}" FontSize="11.5" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                            <ComboBox x:Name="SourceModeCombo" Width="106" Height="25" SelectionChanged="SourceModeCombo_SelectionChanged" Margin="0,0,6,0">
+                                <ComboBoxItem Content="DX7 6-Op" Tag="FmSynth"/>
+                                <ComboBoxItem Content="WAV Sample" Tag="Sample"/>
+                                <ComboBoxItem Content="Hybrid Mix" Tag="Hybrid"/>
+                            </ComboBox>
+                            <Button Content="WAV..." Height="25" Padding="8,2" Click="LoadVoiceWavButton_Click" Margin="0,0,2,0"/>
+                            <Button x:Name="PrevWavButton" Content="◀" Width="22" Height="25" Padding="0" Click="PrevWavFileButton_Click" ToolTip="Previous WAV in folder" Margin="0,0,2,0"/>
+                            <Button x:Name="NextWavButton" Content="▶" Width="22" Height="25" Padding="0" Click="NextWavFileButton_Click" ToolTip="Next WAV in folder" Margin="0,0,2,0"/>
+                            <Button x:Name="ClearWavButton" Content="✕" Width="22" Height="25" Padding="0" Click="ClearVoiceWavButton_Click" ToolTip="Clear loaded sample" Margin="0,0,6,0"/>
+                            <TextBlock x:Name="SampleNameText" Text="Drop .syx / .mid / .wav" Foreground="{StaticResource MacTextSecondary}"
+                                       FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="150"/>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <!-- Tab 1: 2x5 Macro & DX7 Live Parameter Sliders -->
+                    <UniformGrid x:Name="VoiceParamsGrid" Grid.Row="2" Rows="2" Columns="5"/>
+
+                    <!-- Tab 2: 6-Operator Inspector (OP1..OP6) -->
+                    <Border x:Name="OperatorsPanel" Grid.Row="2" Visibility="Collapsed"
+                            Background="#F7F7FA" BorderBrush="#E4E4EA" BorderThickness="1" CornerRadius="7" Padding="8,5">
+                        <Grid x:Name="OperatorsGrid"/>
+                    </Border>
                 </Grid>
 
-                <!-- Right: Light-Mode macOS Waveform Oscilloscope -->
+                <!-- Right: Algorithm Routing + Real-Time DX7 Waveform Preview -->
                 <Border Grid.Column="1" Background="#F5F5F7" BorderBrush="#E2E2E8"
                         BorderThickness="1" CornerRadius="8" Padding="10,8">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
-                        <TextBlock Grid.Row="0" Text="Waveform Preview" FontSize="11" FontWeight="SemiBold"
-                                   Foreground="{StaticResource MacTextSecondary}" Margin="0,0,0,4"/>
-                        <Canvas x:Name="WaveformCanvas" Grid.Row="1" ClipToBounds="True" SizeChanged="WaveformCanvas_SizeChanged"/>
-                        <TextBlock x:Name="WaveformHintText" Grid.Row="2" Text="Real-time FM synthesis output"
+                        <TextBlock Grid.Row="0" Text="DX7 Algorithm &amp; Waveform" FontSize="11" FontWeight="SemiBold"
+                                   Foreground="{StaticResource MacTextSecondary}" Margin="0,0,0,3"/>
+                        <Border Grid.Row="1" Background="#FFFFFF" BorderBrush="#E2E2E8" BorderThickness="1" CornerRadius="5" Padding="6,4" Margin="0,0,0,6">
+                            <TextBlock x:Name="AlgoSummaryText" Text="Algo 5: 6↺→5 | 4→3 | 2→1" FontSize="11" FontWeight="SemiBold"
+                                       Foreground="{StaticResource MacAccentBlue}" TextAlignment="Center"/>
+                        </Border>
+                        <Canvas x:Name="WaveformCanvas" Grid.Row="2" ClipToBounds="True" SizeChanged="WaveformCanvas_SizeChanged"/>
+                        <TextBlock x:Name="WaveformHintText" Grid.Row="3" Text="DX7 6-Op | Note G1 | FB 5"
                                    FontSize="10.5" Foreground="{StaticResource MacTextSecondary}" Margin="0,4,0,0"/>
                     </Grid>
                 </Border>
@@ -189,7 +223,7 @@
             <TextBlock x:Name="DriverStatusText" DockPanel.Dock="Left" Text="Audio: Initializing..."
                        Foreground="{StaticResource MacAccentBlue}" FontWeight="SemiBold" FontSize="11.5" Margin="0,0,16,0"/>
             <TextBlock x:Name="StatusMessageText" DockPanel.Dock="Right"
-                       Text="F1: Help  ·  Space: Play/Stop  ·  1-0: Audition  ·  Click: Velocity  ·  Right-Click: Clear  ·  Shift+Click: Roll  ·  Ctrl+Click: Prob  ·  Drag WAV onto track"
+                       Text="Drop .syx (DX7 Bank) / .mid (Drum MIDI) / .wav anywhere  ·  F1: Help  ·  Space: Play/Stop  ·  1-0: Audition  ·  Shift+Click: Roll"
                        Foreground="{StaticResource MacTextSecondary}" FontSize="11.5" TextTrimming="CharacterEllipsis"/>
         </DockPanel>
     </Grid>

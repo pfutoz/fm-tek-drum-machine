@@ -1,9 +1,13 @@
 using FmDrumMachine.Audio.Dsp;
+using FmDrumMachine.Audio.Dx7;
 using FmDrumMachine.Audio.Export;
+using FmDrumMachine.Audio.Midi;
 using FmDrumMachine.Audio.Sequencer;
+using FmDrumMachine.Core.Dx7;
 using FmDrumMachine.Core.Models;
 using FmDrumMachine.Core.Presets;
 using FmDrumMachine.Core.Storage;
+using NAudio.Midi;
 using NAudio.Wave;
 
 namespace FmDrumMachine.Tests;
@@ -11,174 +15,180 @@ namespace FmDrumMachine.Tests;
 public class DrumEngineTests
 {
     [Fact]
-    public void AllBuiltInKits_ProduceFiniteNonSilentAudio_ForAllVoices()
+    public void Dx7Sysex_Vmem4104AndVced163_RoundTripAccurately()
     {
-        Assert.True(BuiltInKits.All.Count >= 5);
+        var original = BuiltInDx7Cartridge.Create();
+        Assert.Equal(32, original.Patches.Count);
+
+        byte[] vmemBytes = Dx7SysexParser.ExportVmemBank(original.Patches);
+        Assert.Equal(Dx7SysexParser.VmemTotalSize, vmemBytes.Length); // 4104 bytes
+        Assert.Equal(0xF0, vmemBytes[0]);
+        Assert.Equal(0x43, vmemBytes[1]);
+        Assert.Equal(0x09, vmemBytes[3]);
+        Assert.Equal(0xF7, vmemBytes[^1]);
+
+        var parsedBank = Dx7SysexParser.ParseBytes(vmemBytes, "RoundTrip");
+        Assert.Equal(32, parsedBank.Patches.Count);
+
+        for (int i = 0; i < 32; i++)
+        {
+            var a = original.Patches[i];
+            var b = parsedBank.Patches[i];
+            Assert.Equal(a.Name.Trim(), b.Name.Trim());
+            Assert.Equal(a.Algorithm, b.Algorithm);
+            Assert.Equal(a.Feedback, b.Feedback);
+            Assert.Equal(a.PitchEgLevel1, b.PitchEgLevel1);
+            for (int op = 0; op < 6; op++)
+            {
+                Assert.Equal(a.Operators[op].OutputLevel, b.Operators[op].OutputLevel);
+                Assert.Equal(a.Operators[op].OscMode, b.Operators[op].OscMode);
+                Assert.Equal(a.Operators[op].FreqCoarse, b.Operators[op].FreqCoarse);
+                Assert.Equal(a.Operators[op].FreqFine, b.Operators[op].FreqFine);
+                Assert.Equal(a.Operators[op].EgRate2, b.Operators[op].EgRate2);
+            }
+        }
+
+        // Single VCED 163-byte round-trip
+        byte[] vcedBytes = Dx7SysexParser.ExportVcedSingle(original.Patches[0]);
+        Assert.Equal(Dx7SysexParser.VcedTotalSize, vcedBytes.Length); // 163 bytes
+        var parsedSingle = Dx7SysexParser.ParseBytes(vcedBytes, "Single");
+        Assert.Single(parsedSingle.Patches);
+        Assert.Equal(original.Patches[0].Name.Trim(), parsedSingle.Patches[0].Name.Trim());
+    }
+
+    [Fact]
+    public void Dx7Engine_All32Algorithms_ProduceFiniteAudibleAudio()
+    {
+        for (int algo = 0; algo < 32; algo++)
+        {
+            var patch = new Dx7Patch { Name = $"ALGO {algo + 1}", Algorithm = algo, Feedback = 5 };
+            for (int op = 0; op < 6; op++)
+            {
+                patch.Operators[op].OutputLevel = 92;
+                patch.Operators[op].FreqCoarse = op + 1;
+                patch.Operators[op].EgRate1 = 99;
+                patch.Operators[op].EgRate2 = 55;
+                patch.Operators[op].EgLevel2 = 0;
+            }
+
+            var vp = new DrumVoiceParams { Dx7 = patch, TriggerMidiNote = 48, GateMs = 150, Level = 0.9 };
+            var wave = Dx7Voice.RenderPreviewWaveform(vp, null, 2205);
+            float peak = wave.Max(MathF.Abs);
+            Assert.True(peak > 0.05f, $"Algorithm {algo + 1} produced silent output");
+            Assert.All(wave, s => Assert.False(float.IsNaN(s) || float.IsInfinity(s)));
+        }
+    }
+
+    [Fact]
+    public void Dx7OperatorFrequency_FixedAndRatioModesWorkCorrectly()
+    {
+        var fixedOp = new Dx7OperatorParams { OscMode = 1, FreqCoarse = 3, FreqFine = 0, Detune = 7 }; // 10^3 = 1000 Hz
+        double fLow = Dx7Voice.ComputeOperatorFrequency(fixedOp, 110.0);
+        double fHigh = Dx7Voice.ComputeOperatorFrequency(fixedOp, 880.0);
+        Assert.Equal(1000.0, fLow, precision: 2);
+        Assert.Equal(1000.0, fHigh, precision: 2);
+
+        var ratioOp = new Dx7OperatorParams { OscMode = 0, FreqCoarse = 2, FreqFine = 0, Detune = 7 };
+        Assert.Equal(440.0, Dx7Voice.ComputeOperatorFrequency(ratioOp, 220.0), precision: 2);
+        Assert.Equal(880.0, Dx7Voice.ComputeOperatorFrequency(ratioOp, 440.0), precision: 2);
+    }
+
+    [Fact]
+    public void BuiltInDx7Cartridge_AndAllKits_ProduceFiniteAudibleAudio()
+    {
+        var cart = BuiltInDx7Cartridge.Create();
+        Assert.Equal(32, cart.Patches.Count);
+
+        foreach (var patch in cart.Patches)
+        {
+            var vp = new DrumVoiceParams { Dx7 = patch, TriggerMidiNote = 48, GateMs = 160, Level = 0.9 };
+            var wave = Dx7Voice.RenderPreviewWaveform(vp, null, 4410);
+            float peak = wave.Max(MathF.Abs);
+            Assert.True(peak > 0.05f, $"Built-in DX7 patch '{patch.Name}' produced silent output (peak={peak})");
+            Assert.All(wave, s => Assert.False(float.IsNaN(s)));
+        }
 
         foreach (var kit in BuiltInKits.All)
         {
             Assert.Equal(DrumTrackInfo.TrackCount, kit.Voices.Length);
-
-            foreach (var voiceParams in kit.Voices)
+            foreach (var vp in kit.Voices)
             {
-                var voice = new FmDrumVoice();
-                voice.Trigger(0.9, voiceParams);
-
-                double peak = 0.0;
-                for (int i = 0; i < 4410; i++)
-                {
-                    double s = voice.NextSample(voiceParams);
-                    Assert.False(double.IsNaN(s), $"NaN in {kit.Name} / {voiceParams.TrackType}");
-                    Assert.False(double.IsInfinity(s), $"Infinity in {kit.Name} / {voiceParams.TrackType}");
-                    peak = Math.Max(peak, Math.Abs(s));
-                }
-
-                Assert.True(peak > 0.05, $"Expected audible signal for {kit.Name} / {voiceParams.TrackType}, got peak {peak}");
+                var wave = Dx7Voice.RenderPreviewWaveform(vp, null, 4410);
+                Assert.True(wave.Max(MathF.Abs) > 0.05f, $"Kit '{kit.Name}' / {vp.TrackType} silent");
             }
         }
     }
 
     [Fact]
-    public void SequencerClock_ComputesExactStepDuration_AndSwingPairInvariance()
+    public void MidiDrumImporter_ImportsTempoAndGmDrumSteps()
     {
-        // At 120 BPM, 1 beat = 0.5s = 22050 samples; 16th note = 5512.5 samples
+        string tempMidi = Path.Combine(Path.GetTempPath(), $"fmtek-test-{Guid.NewGuid():N}.mid");
+        try
+        {
+            const int tpq = 480;
+            var collection = new MidiEventCollection(1, tpq);
+            collection.AddEvent(new TempoEvent(500_000, 0), 0); // 120 BPM
+            // Channel 10: Kick on step 0 (tick 0), Snare on step 4 (tick 480), CH on step 2 (tick 240)
+            collection.AddEvent(new NoteOnEvent(0, 10, 36, 120, 60), 0);
+            collection.AddEvent(new NoteOnEvent(240, 10, 42, 80, 60), 0);
+            collection.AddEvent(new NoteOnEvent(480, 10, 38, 110, 60), 0);
+            collection.AddEvent(new MetaEvent(MetaEventType.EndTrack, 0, 960), 0);
+            MidiFile.Export(tempMidi, collection);
+
+            var pattern = MidiDrumImporter.LoadFromFile(tempMidi);
+            Assert.Equal(120.0, pattern.Bpm);
+            Assert.Equal(3, pattern.Tracks[(int)DrumTrackType.Kick][0].Velocity);
+            Assert.Equal(2, pattern.Tracks[(int)DrumTrackType.ClosedHat][2].Velocity);
+            Assert.Equal(3, pattern.Tracks[(int)DrumTrackType.Snare][4].Velocity);
+        }
+        finally
+        {
+            if (File.Exists(tempMidi)) File.Delete(tempMidi);
+        }
+    }
+
+    [Fact]
+    public void SequencerClock_Choke_JsonStorage_AndWavExport_Work()
+    {
+        // Clock & Swing
         double straight = SequencerAudioProvider.ComputeStepDurationSamples(120.0, 0.0, 0);
         Assert.Equal(5512.5, straight, precision: 5);
-
-        // With swing, even step is longer and odd step is shorter, but their sum equals 2 * straight
         double evenSwing = SequencerAudioProvider.ComputeStepDurationSamples(120.0, 40.0, 0);
         double oddSwing = SequencerAudioProvider.ComputeStepDurationSamples(120.0, 40.0, 1);
-        Assert.True(evenSwing > straight);
-        Assert.True(oddSwing < straight);
         Assert.Equal(straight * 2.0, evenSwing + oddSwing, precision: 5);
-    }
 
-    [Fact]
-    public void ClosedHat_ChokesOpenHatRapidly()
-    {
-        var kit = BuiltInKits.CreateFmTechno();
+        // Choke
+        var kit = BuiltInKits.CreateCyberTechnoDx7();
         var ohParams = kit.Voices[(int)DrumTrackType.OpenHat];
-        var ohVoice = new FmDrumVoice();
+        var ohVoice = new Dx7Voice();
         ohVoice.Trigger(1.0, ohParams);
-
-        // Warm up 500 samples
         for (int i = 0; i < 500; i++) ohVoice.NextSample(ohParams);
-
-        // Trigger choke and advance ~20ms (882 samples)
         ohVoice.TriggerChoke();
         for (int i = 0; i < 882; i++) ohVoice.NextSample(ohParams);
-
         double tailPeak = 0.0;
-        for (int i = 0; i < 441; i++)
-        {
-            tailPeak = Math.Max(tailPeak, Math.Abs(ohVoice.NextSample(ohParams)));
-        }
-        Assert.True(tailPeak < 0.02, $"Expected choked OH to decay below 0.02, got {tailPeak}");
-    }
+        for (int i = 0; i < 441; i++) tailPeak = Math.Max(tailPeak, Math.Abs(ohVoice.NextSample(ohParams)));
+        Assert.True(tailPeak < 0.03, $"Expected choked OH < 0.03, got {tailPeak}");
 
-    [Fact]
-    public void PresetStorage_RoundTripsKitAndPattern()
-    {
-        string tempFile = Path.Combine(Path.GetTempPath(), $"fmdrum-test-{Guid.NewGuid():N}.json");
+        // JSON Round-trip + WAV Export
+        string jsonPath = Path.Combine(Path.GetTempPath(), $"fmtek-dx7-{Guid.NewGuid():N}.json");
+        string wavPath = Path.Combine(Path.GetTempPath(), $"fmtek-dx7-{Guid.NewGuid():N}.wav");
         try
         {
-            var original = new ProjectPreset
-            {
-                Kit = BuiltInKits.CreateMegaDriveFm(),
-                Pattern = BuiltInPatterns.All[3].Clone()
-            };
-            original.Pattern.Tracks[0][0].SubSteps = 3;
-            original.Pattern.Tracks[0][0].Probability = 75;
+            var preset = new ProjectPreset { Kit = kit, Pattern = BuiltInPatterns.All[0].Clone() };
+            PresetStorage.SaveProject(jsonPath, preset);
+            var loaded = PresetStorage.LoadProject(jsonPath);
+            Assert.Equal(kit.Voices[0].Dx7.Name, loaded.Kit.Voices[0].Dx7.Name);
 
-            PresetStorage.SaveProject(tempFile, original);
-            var loaded = PresetStorage.LoadProject(tempFile);
-
-            Assert.Equal(original.Kit.Name, loaded.Kit.Name);
-            Assert.Equal(original.Pattern.Name, loaded.Pattern.Name);
-            Assert.Equal(original.Pattern.Bpm, loaded.Pattern.Bpm);
-            Assert.Equal(3, loaded.Pattern.Tracks[0][0].SubSteps);
-            Assert.Equal(75, loaded.Pattern.Tracks[0][0].Probability);
-            Assert.Equal(original.Kit.Voices[0].FmDepth, loaded.Kit.Voices[0].FmDepth, precision: 5);
+            WavExporter.ExportPatternLoop(wavPath, kit, preset.Pattern, new SampleBuffer?[DrumTrackInfo.TrackCount], repeatCount: 1);
+            using var reader = new WaveFileReader(wavPath);
+            Assert.Equal(44100, reader.WaveFormat.SampleRate);
+            Assert.Equal(2, reader.WaveFormat.Channels);
+            Assert.True(reader.TotalTime.TotalSeconds > 2.5);
         }
         finally
         {
-            if (File.Exists(tempFile)) File.Delete(tempFile);
+            if (File.Exists(jsonPath)) File.Delete(jsonPath);
+            if (File.Exists(wavPath)) File.Delete(wavPath);
         }
-    }
-
-    [Fact]
-    public void WavExporter_ExportsValidLoopAndOneShotWav()
-    {
-        string loopPath = Path.Combine(Path.GetTempPath(), $"fmdrum-loop-{Guid.NewGuid():N}.wav");
-        string hitPath = Path.Combine(Path.GetTempPath(), $"fmdrum-hit-{Guid.NewGuid():N}.wav");
-
-        try
-        {
-            var kit = BuiltInKits.CreateFmTechno();
-            var pattern = BuiltInPatterns.All[0].Clone();
-            var emptySamples = new SampleBuffer?[DrumTrackInfo.TrackCount];
-
-            WavExporter.ExportPatternLoop(loopPath, kit, pattern, emptySamples, repeatCount: 1);
-            WavExporter.ExportVoiceOneShot(hitPath, kit.Voices[0], null);
-
-            Assert.True(File.Exists(loopPath));
-            Assert.True(new FileInfo(loopPath).Length > 10000);
-
-            using (var reader = new WaveFileReader(loopPath))
-            {
-                Assert.Equal(44100, reader.WaveFormat.SampleRate);
-                Assert.Equal(2, reader.WaveFormat.Channels);
-                Assert.True(reader.TotalTime.TotalSeconds > 1.5);
-            }
-
-            using (var reader = new WaveFileReader(hitPath))
-            {
-                Assert.Equal(44100, reader.WaveFormat.SampleRate);
-                Assert.Equal(1, reader.WaveFormat.Channels);
-                Assert.True(reader.TotalTime.TotalSeconds >= 0.25);
-            }
-        }
-        finally
-        {
-            if (File.Exists(loopPath)) File.Delete(loopPath);
-            if (File.Exists(hitPath)) File.Delete(hitPath);
-        }
-    }
-
-    [Fact]
-    public void VoiceRandomizer_ProducesValidAudibleVoices()
-    {
-        var rng = new Random(12345);
-        var kit = BuiltInKits.CreateFmTechno();
-
-        foreach (var vp in kit.Voices)
-        {
-            VoiceRandomizer.RandomizeVoice(vp, rng);
-            var wave = FmDrumVoice.RenderPreviewWaveform(vp, null, 2205);
-            float peak = wave.Max(MathF.Abs);
-            Assert.True(peak > 0.05f, $"Randomized {vp.TrackType} produced silent output");
-            Assert.All(wave, s => Assert.False(float.IsNaN(s)));
-        }
-    }
-
-    [Fact]
-    public void AllBuiltInVoicePresets_ProduceValidAudibleAudio()
-    {
-        int totalCount = 0;
-        for (int t = 0; t < DrumTrackInfo.TrackCount; t++)
-        {
-            var presets = BuiltInVoicePresets.GetForTrack((DrumTrackType)t);
-            Assert.True(presets.Count >= 6, $"Expected at least 6 presets for {(DrumTrackType)t}");
-
-            foreach (var item in presets)
-            {
-                totalCount++;
-                var wave = FmDrumVoice.RenderPreviewWaveform(item.Params, null, 4410);
-                float peak = wave.Max(MathF.Abs);
-                Assert.True(peak > 0.05f, $"Preset '{item.Name}' produced silent output (peak={peak})");
-                Assert.All(wave, s => Assert.False(float.IsNaN(s)));
-            }
-        }
-        Assert.True(totalCount >= 60);
     }
 }

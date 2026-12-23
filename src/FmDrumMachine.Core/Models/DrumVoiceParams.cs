@@ -1,21 +1,33 @@
+using FmDrumMachine.Core.Dx7;
+
 namespace FmDrumMachine.Core.Models;
 
 public sealed class DrumVoiceParams
 {
     public DrumTrackType TrackType { get; set; }
-    public VoiceSourceMode SourceMode { get; set; } = VoiceSourceMode.FmSynth;
+    public VoiceSourceMode SourceMode { get; set; } = VoiceSourceMode.FmSynth; // FmSynth = DX7 6-Op
 
-    // Core FM Synthesis Parameters
-    public double PitchHz { get; set; } = 120.0;
-    public double DecayMs { get; set; } = 220.0;
-    public double PitchEnvAmount { get; set; } = 24.0;   // Semitones
-    public double PitchEnvDecayMs { get; set; } = 35.0;  // Milliseconds
-    public double FmRatio { get; set; } = 1.5;           // Modulator / Carrier ratio
-    public double FmDepth { get; set; } = 3.0;           // Modulation index
-    public double FmDecayMs { get; set; } = 90.0;        // Modulator envelope decay
-    public double NoiseMix { get; set; } = 0.0;          // 0..1
-    public double FilterCutoff { get; set; } = 0.75;     // 0..1 normalized tone
-    public double Drive { get; set; } = 0.2;             // 0..1 saturation
+    /// <summary>Full 155-parameter Yamaha DX7 patch assigned to this drum track.</summary>
+    public Dx7Patch Dx7 { get; set; } = new();
+
+    /// <summary>MIDI note used when the sequencer triggers this DX7 voice (e.g. 36=C2, 60=C4).</summary>
+    public int TriggerMidiNote { get; set; } = 60;
+
+    /// <summary>Gate length in ms before automatic NoteOff triggers DX7 EG Stage 4 release.</summary>
+    public double GateMs { get; set; } = 160.0;
+
+    // Live Non-Destructive Macro Controls (applied on top of any loaded .syx patch)
+    /// <summary>Modulator output multiplier (0.25..2.0, 1.0 = authentic .syx level).</summary>
+    public double ModDepthScale { get; set; } = 1.0;
+
+    /// <summary>EG speed multiplier (0.3..3.0, >1.0 = tighter/faster percussive decay).</summary>
+    public double EgSpeedScale { get; set; } = 1.0;
+
+    /// <summary>Fine/coarse pitch transpose offset in semitones (-24..+24).</summary>
+    public double PitchShiftSemitones { get; set; } = 0.0;
+
+    /// <summary>Post-DX7 saturation / punch (0..1).</summary>
+    public double Drive { get; set; } = 0.18;
 
     // Mixer & Groove Parameters
     public double Level { get; set; } = 0.85;            // 0..1
@@ -32,15 +44,12 @@ public sealed class DrumVoiceParams
     {
         TrackType = TrackType,
         SourceMode = SourceMode,
-        PitchHz = PitchHz,
-        DecayMs = DecayMs,
-        PitchEnvAmount = PitchEnvAmount,
-        PitchEnvDecayMs = PitchEnvDecayMs,
-        FmRatio = FmRatio,
-        FmDepth = FmDepth,
-        FmDecayMs = FmDecayMs,
-        NoiseMix = NoiseMix,
-        FilterCutoff = FilterCutoff,
+        Dx7 = Dx7.Clone(),
+        TriggerMidiNote = TriggerMidiNote,
+        GateMs = GateMs,
+        ModDepthScale = ModDepthScale,
+        EgSpeedScale = EgSpeedScale,
+        PitchShiftSemitones = PitchShiftSemitones,
         Drive = Drive,
         Level = Level,
         Pan = Pan,

@@ -1,130 +1,121 @@
+using FmDrumMachine.Core.Dx7;
 using FmDrumMachine.Core.Models;
 
 namespace FmDrumMachine.Core.Presets;
 
 public static class BuiltInKits
 {
+    private static readonly Dx7Cartridge FactoryCart = BuiltInDx7Cartridge.Create();
+
     public static IReadOnlyList<DrumKit> All { get; } =
     [
-        CreateCyberTechno(),
-        CreateFmTechno(),
-        CreateDxElectro(),
-        CreateMegaDriveFm(),
-        CreateIndustrialMetal(),
-        CreateMinimalDeep()
+        CreateCyberTechnoDx7(),
+        CreateDetroitElectroDx7(),
+        CreateIndustrialMetalDx7(),
+        CreateMinimalDeepDx7()
     ];
 
-    public static DrumKit CreateCyberTechno() => new()
+    private static DrumVoiceParams MakeVoice(
+        DrumTrackType track,
+        int patchIndex,
+        int midiNote,
+        double gateMs,
+        double level = 0.85,
+        double pan = 0.0,
+        double drive = 0.18,
+        double duck = 0.0,
+        double modScale = 1.0,
+        double egSpeed = 1.0)
     {
-        Name = "Cyber Techno (Default)",
-        Description = "Futuristic Berlin/Detroit FM techno kit with deep sub punch, resonant metallic hats, and sci-fi percs.",
+        return new DrumVoiceParams
+        {
+            TrackType = track,
+            SourceMode = VoiceSourceMode.FmSynth,
+            Dx7 = FactoryCart.Patches[patchIndex].Clone(),
+            TriggerMidiNote = midiNote,
+            GateMs = gateMs,
+            Level = level,
+            Pan = pan,
+            Drive = drive,
+            DuckAmount = duck,
+            ModDepthScale = modScale,
+            EgSpeedScale = egSpeed
+        };
+    }
+
+    public static DrumKit CreateCyberTechnoDx7() => new()
+    {
+        Name = "Cyber Techno DX7",
+        Description = "6-Op DX7 futuristic techno kit with sub kick, metallic fixed-Hz hats, rolling sub-tom, and hyper zap.",
         Voices =
         [
-            BuiltInVoicePresets.GetForTrack(DrumTrackType.Kick)[0].Params.Clone(),      // Cyber Punch
-            BuiltInVoicePresets.GetForTrack(DrumTrackType.Snare)[0].Params.Clone(),     // Plasma Snare
-            BuiltInVoicePresets.GetForTrack(DrumTrackType.Clap)[0].Params.Clone(),      // Cyber Clap
-            BuiltInVoicePresets.GetForTrack(DrumTrackType.ClosedHat)[0].Params.Clone(), // Titanium Tick
-            BuiltInVoicePresets.GetForTrack(DrumTrackType.OpenHat)[0].Params.Clone(),   // Cyber Shimmer
-            BuiltInVoicePresets.GetForTrack(DrumTrackType.LowTom)[0].Params.Clone(),    // Techno Rumble Sub
-            BuiltInVoicePresets.GetForTrack(DrumTrackType.HighTom)[0].Params.Clone(),   // Sci-Fi Blip Tom
-            BuiltInVoicePresets.GetForTrack(DrumTrackType.Rim)[0].Params.Clone(),       // Quantum Click
-            BuiltInVoicePresets.GetForTrack(DrumTrackType.Cowbell)[0].Params.Clone(),   // Cyber Bell
-            BuiltInVoicePresets.GetForTrack(DrumTrackType.FmPerc)[0].Params.Clone()     // Hyper Zap
+            MakeVoice(DrumTrackType.Kick,      0,  31, 220, level: 0.96, drive: 0.40), // CYBER KICK (G1)
+            MakeVoice(DrumTrackType.Snare,     4,  52, 130, level: 0.84, drive: 0.25), // PLASMA SD
+            MakeVoice(DrumTrackType.Clap,      7,  58, 150, level: 0.80, drive: 0.22, duck: 0.15), // CYBER CLAP
+            MakeVoice(DrumTrackType.ClosedHat, 9,  60,  55, level: 0.74, pan: -0.16, drive: 0.15, duck: 0.22), // TITAN CH
+            MakeVoice(DrumTrackType.OpenHat,   11, 60, 260, level: 0.70, pan:  0.20, drive: 0.15, duck: 0.42), // CYBER OH
+            MakeVoice(DrumTrackType.LowTom,    13, 38, 190, level: 0.82, pan: -0.18, drive: 0.30, duck: 0.48), // RUMBLE TOM
+            MakeVoice(DrumTrackType.HighTom,   16, 55, 140, level: 0.78, pan:  0.24, drive: 0.20, duck: 0.22), // DX HI TOM
+            MakeVoice(DrumTrackType.Rim,       18, 64,  65, level: 0.76, pan: -0.14, drive: 0.22), // QUANTUM RM
+            MakeVoice(DrumTrackType.Cowbell,   20, 67, 190, level: 0.68, pan:  0.24, drive: 0.20, duck: 0.25), // CYBER BELL
+            MakeVoice(DrumTrackType.FmPerc,    23, 57, 140, level: 0.76, pan: -0.22, drive: 0.28, duck: 0.28)  // HYPER ZAP
         ]
     };
 
-    public static DrumKit CreateFmTechno() => new()
+    public static DrumKit CreateDetroitElectroDx7() => new()
     {
-        Name = "FM Techno Classic",
-        Description = "Punchy FM kick, crisp metallic hats, and sharp techno percussion.",
+        Name = "Detroit Electro DX7",
+        Description = "Classic 80s/90s DX7 electro kit with 909-FM kick, tight snap snare, slap FM bass, and laser sweeps.",
         Voices =
         [
-            new() { TrackType = DrumTrackType.Kick, PitchHz = 50, DecayMs = 340, PitchEnvAmount = 34, PitchEnvDecayMs = 42, FmRatio = 1.5, FmDepth = 2.4, FmDecayMs = 28, NoiseMix = 0.03, FilterCutoff = 0.72, Drive = 0.42, Level = 0.95 },
-            new() { TrackType = DrumTrackType.Snare, PitchHz = 185, DecayMs = 190, PitchEnvAmount = 14, PitchEnvDecayMs = 24, FmRatio = 2.71, FmDepth = 3.8, FmDecayMs = 65, NoiseMix = 0.58, FilterCutoff = 0.68, Drive = 0.30, Level = 0.82 },
-            new() { TrackType = DrumTrackType.Clap, PitchHz = 420, DecayMs = 210, PitchEnvAmount = 6, PitchEnvDecayMs = 18, FmRatio = 3.41, FmDepth = 4.2, FmDecayMs = 55, NoiseMix = 0.78, FilterCutoff = 0.62, Drive = 0.28, Level = 0.78, DuckAmount = 0.15 },
-            new() { TrackType = DrumTrackType.ClosedHat, PitchHz = 520, DecayMs = 55, PitchEnvAmount = 2, PitchEnvDecayMs = 10, FmRatio = 2.73, FmDepth = 7.5, FmDecayMs = 45, NoiseMix = 0.35, FilterCutoff = 0.82, Drive = 0.18, Level = 0.72, Pan = -0.15, DuckAmount = 0.20 },
-            new() { TrackType = DrumTrackType.OpenHat, PitchHz = 540, DecayMs = 310, PitchEnvAmount = 2, PitchEnvDecayMs = 12, FmRatio = 2.73, FmDepth = 8.0, FmDecayMs = 220, NoiseMix = 0.40, FilterCutoff = 0.80, Drive = 0.18, Level = 0.68, Pan = 0.18, DuckAmount = 0.35 },
-            new() { TrackType = DrumTrackType.LowTom, PitchHz = 88, DecayMs = 260, PitchEnvAmount = 18, PitchEnvDecayMs = 55, FmRatio = 1.41, FmDepth = 2.8, FmDecayMs = 95, NoiseMix = 0.04, FilterCutoff = 0.75, Drive = 0.25, Level = 0.80, Pan = -0.25 },
-            new() { TrackType = DrumTrackType.HighTom, PitchHz = 165, DecayMs = 210, PitchEnvAmount = 16, PitchEnvDecayMs = 45, FmRatio = 1.41, FmDepth = 3.2, FmDecayMs = 80, NoiseMix = 0.04, FilterCutoff = 0.78, Drive = 0.25, Level = 0.78, Pan = 0.25 },
-            new() { TrackType = DrumTrackType.Rim, PitchHz = 480, DecayMs = 48, PitchEnvAmount = 12, PitchEnvDecayMs = 10, FmRatio = 2.41, FmDepth = 5.5, FmDecayMs = 22, NoiseMix = 0.15, FilterCutoff = 0.74, Drive = 0.35, Level = 0.76, Pan = -0.10 },
-            new() { TrackType = DrumTrackType.Cowbell, PitchHz = 560, DecayMs = 240, PitchEnvAmount = 1, PitchEnvDecayMs = 12, FmRatio = 1.498, FmDepth = 4.8, FmDecayMs = 170, NoiseMix = 0.02, FilterCutoff = 0.72, Drive = 0.25, Level = 0.66, Pan = 0.22 },
-            new() { TrackType = DrumTrackType.FmPerc, PitchHz = 320, DecayMs = 160, PitchEnvAmount = 28, PitchEnvDecayMs = 60, FmRatio = 3.14, FmDepth = 6.2, FmDecayMs = 110, NoiseMix = 0.05, FilterCutoff = 0.82, Drive = 0.30, Level = 0.72, Pan = -0.20, DuckAmount = 0.20 }
+            MakeVoice(DrumTrackType.Kick,      2,  33, 200, level: 0.95, drive: 0.28), // 909 FM BD
+            MakeVoice(DrumTrackType.Snare,     5,  55, 120, level: 0.84, drive: 0.20), // DX SNAP SD
+            MakeVoice(DrumTrackType.Clap,      8,  60, 140, level: 0.78, drive: 0.18), // NOISE CLAP
+            MakeVoice(DrumTrackType.ClosedHat, 10, 60,  48, level: 0.72, pan: -0.18, drive: 0.12), // LASER CH
+            MakeVoice(DrumTrackType.OpenHat,   12, 60, 280, level: 0.68, pan:  0.18, drive: 0.12, duck: 0.30), // METAL RIDE
+            MakeVoice(DrumTrackType.LowTom,    17, 36, 180, level: 0.80, pan: -0.22, drive: 0.22, duck: 0.35), // SLAP FM BS
+            MakeVoice(DrumTrackType.HighTom,   15, 50, 150, level: 0.78, pan:  0.26, drive: 0.18), // DX LOW TOM
+            MakeVoice(DrumTrackType.Rim,       19, 66,  75, level: 0.74, pan:  0.14, drive: 0.15), // GLASS RIM
+            MakeVoice(DrumTrackType.Cowbell,   21, 64, 240, level: 0.70, pan:  0.22, drive: 0.16), // TUBULAR BL
+            MakeVoice(DrumTrackType.FmPerc,    25, 60, 160, level: 0.76, pan: -0.24, drive: 0.22)  // LASER SWP
         ]
     };
 
-    public static DrumKit CreateDxElectro() => new()
+    public static DrumKit CreateIndustrialMetalDx7() => new()
     {
-        Name = "DX Electro",
-        Description = "Crisp 80s/90s Yamaha DX-inspired electro funk FM drum kit.",
+        Name = "Industrial Metal DX7",
+        Description = "Heavy feedback-driven DX7 metal clangs, distorted kick, and harsh glitch percussion.",
         Voices =
         [
-            new() { TrackType = DrumTrackType.Kick, PitchHz = 56, DecayMs = 280, PitchEnvAmount = 28, PitchEnvDecayMs = 34, FmRatio = 2.0, FmDepth = 1.8, FmDecayMs = 22, NoiseMix = 0.02, FilterCutoff = 0.80, Drive = 0.22, Level = 0.92 },
-            new() { TrackType = DrumTrackType.Snare, PitchHz = 220, DecayMs = 160, PitchEnvAmount = 18, PitchEnvDecayMs = 20, FmRatio = 3.5, FmDepth = 4.6, FmDecayMs = 55, NoiseMix = 0.50, FilterCutoff = 0.76, Drive = 0.20, Level = 0.84 },
-            new() { TrackType = DrumTrackType.Clap, PitchHz = 490, DecayMs = 190, PitchEnvAmount = 4, PitchEnvDecayMs = 15, FmRatio = 2.91, FmDepth = 3.8, FmDecayMs = 50, NoiseMix = 0.72, FilterCutoff = 0.70, Drive = 0.18, Level = 0.76 },
-            new() { TrackType = DrumTrackType.ClosedHat, PitchHz = 680, DecayMs = 45, PitchEnvAmount = 0, PitchEnvDecayMs = 8, FmRatio = 3.17, FmDepth = 8.5, FmDecayMs = 38, NoiseMix = 0.28, FilterCutoff = 0.88, Drive = 0.10, Level = 0.70, Pan = -0.18 },
-            new() { TrackType = DrumTrackType.OpenHat, PitchHz = 680, DecayMs = 280, PitchEnvAmount = 0, PitchEnvDecayMs = 10, FmRatio = 3.17, FmDepth = 8.8, FmDecayMs = 240, NoiseMix = 0.30, FilterCutoff = 0.86, Drive = 0.10, Level = 0.66, Pan = 0.18 },
-            new() { TrackType = DrumTrackType.LowTom, PitchHz = 110, DecayMs = 240, PitchEnvAmount = 24, PitchEnvDecayMs = 68, FmRatio = 1.0, FmDepth = 2.2, FmDecayMs = 85, NoiseMix = 0.0, FilterCutoff = 0.85, Drive = 0.15, Level = 0.78, Pan = -0.30 },
-            new() { TrackType = DrumTrackType.HighTom, PitchHz = 210, DecayMs = 185, PitchEnvAmount = 22, PitchEnvDecayMs = 55, FmRatio = 1.0, FmDepth = 2.5, FmDecayMs = 70, NoiseMix = 0.0, FilterCutoff = 0.85, Drive = 0.15, Level = 0.76, Pan = 0.30 },
-            new() { TrackType = DrumTrackType.Rim, PitchHz = 620, DecayMs = 40, PitchEnvAmount = 8, PitchEnvDecayMs = 8, FmRatio = 2.0, FmDepth = 4.2, FmDecayMs = 18, NoiseMix = 0.10, FilterCutoff = 0.82, Drive = 0.20, Level = 0.74 },
-            new() { TrackType = DrumTrackType.Cowbell, PitchHz = 540, DecayMs = 290, PitchEnvAmount = 0, PitchEnvDecayMs = 10, FmRatio = 1.495, FmDepth = 5.4, FmDecayMs = 220, NoiseMix = 0.0, FilterCutoff = 0.78, Drive = 0.15, Level = 0.72, Pan = 0.20 },
-            new() { TrackType = DrumTrackType.FmPerc, PitchHz = 440, DecayMs = 190, PitchEnvAmount = 36, PitchEnvDecayMs = 75, FmRatio = 2.0, FmDepth = 5.0, FmDecayMs = 120, NoiseMix = 0.0, FilterCutoff = 0.88, Drive = 0.18, Level = 0.74, Pan = -0.25 }
+            MakeVoice(DrumTrackType.Kick,      3,  30, 260, level: 0.96, drive: 0.65, modScale: 1.25), // METAL KICK
+            MakeVoice(DrumTrackType.Snare,     6,  50, 160, level: 0.86, drive: 0.50, modScale: 1.20), // NEURO RIM
+            MakeVoice(DrumTrackType.Clap,      8,  56, 190, level: 0.80, drive: 0.45, duck: 0.25), // NOISE CLAP
+            MakeVoice(DrumTrackType.ClosedHat, 10, 60,  65, level: 0.74, drive: 0.38, duck: 0.30), // LASER CH
+            MakeVoice(DrumTrackType.OpenHat,   12, 60, 320, level: 0.70, drive: 0.42, duck: 0.45), // METAL RIDE
+            MakeVoice(DrumTrackType.LowTom,    14, 36, 210, level: 0.84, pan: -0.20, drive: 0.52, duck: 0.45), // ACID SUB
+            MakeVoice(DrumTrackType.HighTom,   27, 57, 130, level: 0.80, pan:  0.22, drive: 0.48), // GLITCH PRC
+            MakeVoice(DrumTrackType.Rim,       29, 62, 160, level: 0.78, drive: 0.52), // ANVIL CLNG
+            MakeVoice(DrumTrackType.Cowbell,   22, 60, 260, level: 0.72, pan:  0.24, drive: 0.45), // GAMELAN FM
+            MakeVoice(DrumTrackType.FmPerc,    24, 58, 170, level: 0.78, pan: -0.24, drive: 0.50, duck: 0.30)  // ALIEN BEEP
         ]
     };
 
-    public static DrumKit CreateMegaDriveFm() => new()
+    public static DrumKit CreateMinimalDeepDx7() => new()
     {
-        Name = "MD / Chiptune FM",
-        Description = "Gritty YM2612 / 16-bit console style crunchy FM percussion.",
+        Name = "Minimal Deep DX7",
+        Description = "Tight subby DX7 kick with hypnotic sonar pings, chord stabs, and classic DX electric tones.",
         Voices =
         [
-            new() { TrackType = DrumTrackType.Kick, PitchHz = 62, DecayMs = 210, PitchEnvAmount = 38, PitchEnvDecayMs = 30, FmRatio = 1.0, FmDepth = 4.5, FmDecayMs = 26, NoiseMix = 0.06, FilterCutoff = 0.70, Drive = 0.55, Level = 0.92 },
-            new() { TrackType = DrumTrackType.Snare, PitchHz = 210, DecayMs = 145, PitchEnvAmount = 20, PitchEnvDecayMs = 18, FmRatio = 4.13, FmDepth = 7.2, FmDecayMs = 60, NoiseMix = 0.65, FilterCutoff = 0.74, Drive = 0.48, Level = 0.84 },
-            new() { TrackType = DrumTrackType.Clap, PitchHz = 390, DecayMs = 165, PitchEnvAmount = 10, PitchEnvDecayMs = 14, FmRatio = 5.21, FmDepth = 6.5, FmDecayMs = 45, NoiseMix = 0.80, FilterCutoff = 0.68, Drive = 0.42, Level = 0.76 },
-            new() { TrackType = DrumTrackType.ClosedHat, PitchHz = 760, DecayMs = 42, PitchEnvAmount = 4, PitchEnvDecayMs = 8, FmRatio = 4.71, FmDepth = 10.5, FmDecayMs = 35, NoiseMix = 0.45, FilterCutoff = 0.86, Drive = 0.35, Level = 0.70 },
-            new() { TrackType = DrumTrackType.OpenHat, PitchHz = 760, DecayMs = 230, PitchEnvAmount = 4, PitchEnvDecayMs = 10, FmRatio = 4.71, FmDepth = 11.0, FmDecayMs = 190, NoiseMix = 0.48, FilterCutoff = 0.84, Drive = 0.35, Level = 0.66 },
-            new() { TrackType = DrumTrackType.LowTom, PitchHz = 95, DecayMs = 190, PitchEnvAmount = 28, PitchEnvDecayMs = 52, FmRatio = 2.0, FmDepth = 4.8, FmDecayMs = 70, NoiseMix = 0.05, FilterCutoff = 0.76, Drive = 0.40, Level = 0.80, Pan = -0.20 },
-            new() { TrackType = DrumTrackType.HighTom, PitchHz = 185, DecayMs = 155, PitchEnvAmount = 26, PitchEnvDecayMs = 42, FmRatio = 2.0, FmDepth = 5.2, FmDecayMs = 60, NoiseMix = 0.05, FilterCutoff = 0.78, Drive = 0.40, Level = 0.78, Pan = 0.20 },
-            new() { TrackType = DrumTrackType.Rim, PitchHz = 560, DecayMs = 36, PitchEnvAmount = 16, PitchEnvDecayMs = 9, FmRatio = 3.0, FmDepth = 6.8, FmDecayMs = 16, NoiseMix = 0.12, FilterCutoff = 0.80, Drive = 0.45, Level = 0.75 },
-            new() { TrackType = DrumTrackType.Cowbell, PitchHz = 640, DecayMs = 210, PitchEnvAmount = 2, PitchEnvDecayMs = 10, FmRatio = 1.618, FmDepth = 7.4, FmDecayMs = 150, NoiseMix = 0.04, FilterCutoff = 0.80, Drive = 0.42, Level = 0.70 },
-            new() { TrackType = DrumTrackType.FmPerc, PitchHz = 520, DecayMs = 140, PitchEnvAmount = 42, PitchEnvDecayMs = 45, FmRatio = 2.5, FmDepth = 8.5, FmDecayMs = 95, NoiseMix = 0.06, FilterCutoff = 0.86, Drive = 0.48, Level = 0.74 }
-        ]
-    };
-
-    public static DrumKit CreateIndustrialMetal() => new()
-    {
-        Name = "Industrial Metal",
-        Description = "Aggressive distorted kicks and harsh inharmonic metallic FM clangs.",
-        Voices =
-        [
-            new() { TrackType = DrumTrackType.Kick, PitchHz = 46, DecayMs = 420, PitchEnvAmount = 38, PitchEnvDecayMs = 52, FmRatio = 1.27, FmDepth = 4.2, FmDecayMs = 48, NoiseMix = 0.08, FilterCutoff = 0.66, Drive = 0.82, Level = 0.96 },
-            new() { TrackType = DrumTrackType.Snare, PitchHz = 165, DecayMs = 240, PitchEnvAmount = 16, PitchEnvDecayMs = 28, FmRatio = 2.37, FmDepth = 7.8, FmDecayMs = 110, NoiseMix = 0.62, FilterCutoff = 0.65, Drive = 0.68, Level = 0.84 },
-            new() { TrackType = DrumTrackType.Clap, PitchHz = 340, DecayMs = 260, PitchEnvAmount = 8, PitchEnvDecayMs = 22, FmRatio = 3.73, FmDepth = 8.2, FmDecayMs = 95, NoiseMix = 0.75, FilterCutoff = 0.60, Drive = 0.60, Level = 0.80, DuckAmount = 0.25 },
-            new() { TrackType = DrumTrackType.ClosedHat, PitchHz = 440, DecayMs = 68, PitchEnvAmount = 3, PitchEnvDecayMs = 12, FmRatio = 3.47, FmDepth = 10.8, FmDecayMs = 58, NoiseMix = 0.42, FilterCutoff = 0.78, Drive = 0.50, Level = 0.72, DuckAmount = 0.30 },
-            new() { TrackType = DrumTrackType.OpenHat, PitchHz = 440, DecayMs = 390, PitchEnvAmount = 3, PitchEnvDecayMs = 15, FmRatio = 3.47, FmDepth = 11.5, FmDecayMs = 310, NoiseMix = 0.46, FilterCutoff = 0.76, Drive = 0.52, Level = 0.68, DuckAmount = 0.45 },
-            new() { TrackType = DrumTrackType.LowTom, PitchHz = 74, DecayMs = 330, PitchEnvAmount = 22, PitchEnvDecayMs = 65, FmRatio = 1.73, FmDepth = 6.2, FmDecayMs = 140, NoiseMix = 0.08, FilterCutoff = 0.68, Drive = 0.62, Level = 0.82, Pan = -0.22 },
-            new() { TrackType = DrumTrackType.HighTom, PitchHz = 145, DecayMs = 270, PitchEnvAmount = 20, PitchEnvDecayMs = 55, FmRatio = 1.73, FmDepth = 6.8, FmDecayMs = 120, NoiseMix = 0.08, FilterCutoff = 0.72, Drive = 0.60, Level = 0.80, Pan = 0.22 },
-            new() { TrackType = DrumTrackType.Rim, PitchHz = 380, DecayMs = 95, PitchEnvAmount = 14, PitchEnvDecayMs = 16, FmRatio = 2.83, FmDepth = 9.2, FmDecayMs = 68, NoiseMix = 0.18, FilterCutoff = 0.70, Drive = 0.65, Level = 0.78 },
-            new() { TrackType = DrumTrackType.Cowbell, PitchHz = 490, DecayMs = 380, PitchEnvAmount = 2, PitchEnvDecayMs = 18, FmRatio = 2.13, FmDepth = 9.6, FmDecayMs = 280, NoiseMix = 0.06, FilterCutoff = 0.72, Drive = 0.64, Level = 0.70, Pan = 0.25 },
-            new() { TrackType = DrumTrackType.FmPerc, PitchHz = 260, DecayMs = 280, PitchEnvAmount = 30, PitchEnvDecayMs = 85, FmRatio = 3.89, FmDepth = 10.5, FmDecayMs = 210, NoiseMix = 0.12, FilterCutoff = 0.76, Drive = 0.70, Level = 0.76, Pan = -0.25, DuckAmount = 0.30 }
-        ]
-    };
-
-    public static DrumKit CreateMinimalDeep() => new()
-    {
-        Name = "Minimal Deep",
-        Description = "Tight subby FM kick with delicate woody clicks and hypnotic blips.",
-        Voices =
-        [
-            new() { TrackType = DrumTrackType.Kick, PitchHz = 48, DecayMs = 290, PitchEnvAmount = 24, PitchEnvDecayMs = 36, FmRatio = 1.0, FmDepth = 0.9, FmDecayMs = 20, NoiseMix = 0.01, FilterCutoff = 0.58, Drive = 0.18, Level = 0.94 },
-            new() { TrackType = DrumTrackType.Snare, PitchHz = 210, DecayMs = 125, PitchEnvAmount = 10, PitchEnvDecayMs = 16, FmRatio = 2.25, FmDepth = 2.2, FmDecayMs = 40, NoiseMix = 0.42, FilterCutoff = 0.64, Drive = 0.12, Level = 0.76 },
-            new() { TrackType = DrumTrackType.Clap, PitchHz = 460, DecayMs = 140, PitchEnvAmount = 4, PitchEnvDecayMs = 12, FmRatio = 2.61, FmDepth = 2.8, FmDecayMs = 35, NoiseMix = 0.65, FilterCutoff = 0.60, Drive = 0.12, Level = 0.72 },
-            new() { TrackType = DrumTrackType.ClosedHat, PitchHz = 640, DecayMs = 32, PitchEnvAmount = 1, PitchEnvDecayMs = 6, FmRatio = 2.93, FmDepth = 6.2, FmDecayMs = 25, NoiseMix = 0.25, FilterCutoff = 0.85, Drive = 0.08, Level = 0.66, Pan = -0.15 },
-            new() { TrackType = DrumTrackType.OpenHat, PitchHz = 640, DecayMs = 195, PitchEnvAmount = 1, PitchEnvDecayMs = 8, FmRatio = 2.93, FmDepth = 6.5, FmDecayMs = 150, NoiseMix = 0.28, FilterCutoff = 0.84, Drive = 0.08, Level = 0.60, Pan = 0.15, DuckAmount = 0.25 },
-            new() { TrackType = DrumTrackType.LowTom, PitchHz = 82, DecayMs = 220, PitchEnvAmount = 12, PitchEnvDecayMs = 45, FmRatio = 1.0, FmDepth = 1.4, FmDecayMs = 60, NoiseMix = 0.0, FilterCutoff = 0.62, Drive = 0.12, Level = 0.76, Pan = -0.20 },
-            new() { TrackType = DrumTrackType.HighTom, PitchHz = 155, DecayMs = 165, PitchEnvAmount = 10, PitchEnvDecayMs = 35, FmRatio = 1.0, FmDepth = 1.6, FmDecayMs = 50, NoiseMix = 0.0, FilterCutoff = 0.66, Drive = 0.12, Level = 0.74, Pan = 0.20 },
-            new() { TrackType = DrumTrackType.Rim, PitchHz = 540, DecayMs = 28, PitchEnvAmount = 8, PitchEnvDecayMs = 6, FmRatio = 2.0, FmDepth = 3.4, FmDecayMs = 14, NoiseMix = 0.06, FilterCutoff = 0.76, Drive = 0.14, Level = 0.74, Pan = 0.12 },
-            new() { TrackType = DrumTrackType.Cowbell, PitchHz = 620, DecayMs = 140, PitchEnvAmount = 0, PitchEnvDecayMs = 8, FmRatio = 1.5, FmDepth = 3.2, FmDecayMs = 95, NoiseMix = 0.0, FilterCutoff = 0.72, Drive = 0.10, Level = 0.62, Pan = -0.18 },
-            new() { TrackType = DrumTrackType.FmPerc, PitchHz = 380, DecayMs = 110, PitchEnvAmount = 18, PitchEnvDecayMs = 32, FmRatio = 2.75, FmDepth = 4.0, FmDecayMs = 65, NoiseMix = 0.02, FilterCutoff = 0.78, Drive = 0.14, Level = 0.70, Pan = 0.25 }
+            MakeVoice(DrumTrackType.Kick,      1,  31, 210, level: 0.95, drive: 0.18, modScale: 0.85), // DX SUB BD
+            MakeVoice(DrumTrackType.Snare,     5,  54, 105, level: 0.78, drive: 0.12, egSpeed: 1.35), // DX SNAP SD
+            MakeVoice(DrumTrackType.Clap,      7,  60, 115, level: 0.74, drive: 0.12, egSpeed: 1.30), // CYBER CLAP
+            MakeVoice(DrumTrackType.ClosedHat, 9,  60,  36, level: 0.68, pan: -0.14, drive: 0.08, egSpeed: 1.40), // TITAN CH
+            MakeVoice(DrumTrackType.OpenHat,   11, 60, 180, level: 0.64, pan:  0.16, drive: 0.08, duck: 0.30), // CYBER OH
+            MakeVoice(DrumTrackType.LowTom,    31, 36, 170, level: 0.78, pan: -0.18, drive: 0.15, duck: 0.40), // LATELY BS
+            MakeVoice(DrumTrackType.HighTom,   30, 60, 150, level: 0.74, pan:  0.22, drive: 0.08, egSpeed: 1.30), // DX E.PIANO
+            MakeVoice(DrumTrackType.Rim,       19, 68,  48, level: 0.74, pan:  0.12, drive: 0.12, egSpeed: 1.40), // GLASS RIM
+            MakeVoice(DrumTrackType.Cowbell,   28, 69, 200, level: 0.66, pan: -0.18, drive: 0.10, duck: 0.25), // SONAR PING
+            MakeVoice(DrumTrackType.FmPerc,    26, 52, 160, level: 0.74, pan:  0.24, drive: 0.18, duck: 0.32)  // TECHNO STB
         ]
     };
 }

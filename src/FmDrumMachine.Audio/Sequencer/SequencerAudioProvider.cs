@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using FmDrumMachine.Audio.Dsp;
+using FmDrumMachine.Audio.Dx7;
 using FmDrumMachine.Core.Models;
 using NAudio.Wave;
 
@@ -10,7 +11,7 @@ public sealed class SequencerAudioProvider : ISampleProvider
     public const int SampleRate = 44100;
     public const int Channels = 2;
 
-    private readonly FmDrumVoice[] _voices = new FmDrumVoice[DrumTrackInfo.TrackCount];
+    private readonly Dx7Voice[] _voices = new Dx7Voice[DrumTrackInfo.TrackCount];
     private readonly ConcurrentQueue<(int Track, double Velocity)> _manualTriggers = new();
     private readonly int[] _pendingSubSteps = new int[DrumTrackInfo.TrackCount];
     private readonly double[] _subStepIntervalSamples = new double[DrumTrackInfo.TrackCount];
@@ -50,7 +51,7 @@ public sealed class SequencerAudioProvider : ISampleProvider
 
         for (int i = 0; i < _voices.Length; i++)
         {
-            _voices[i] = new FmDrumVoice();
+            _voices[i] = new Dx7Voice();
         }
     }
 

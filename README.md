@@ -1,16 +1,19 @@
-# FM-TEK — FM Drum Synthesizer & Step Sequencer
+# FM-TEK DX7 — 6-Operator FM Drum Synthesizer & Step Sequencer
 
-Windows ネイティブ（C# / WPF / .NET 10 + NAudio）で動作する、**リアルタイムFM音源ドラムシンセサイザー＆ステップシーケンサー**です。
+Windows ネイティブ（C# / WPF / .NET 10 + NAudio）で動作する、**Yamaha DX7 6オペレーターFM音源エミュレーター＆ステップシーケンサー**です。世界中の DX7 `.syx` 音色バンクや `.mid` ドラムMIDIファイルをドラッグ＆ドロップしてそのまま演奏できます。
 
 ![FM-TEK Screenshot](src/FmDrumMachine.App/Help/images/01-overview.png)
 
 ## 主な機能
 
-- **10ボイス・リアルタイムFMドラムシンセ音源**（サンプル不要で即座に発音）
-  - `BD` (FM Kick) / `SD` (FM Snare) / `CP` (FM Clap) / `CH` (Closed Hat・6オペ金属FMクラスタ＋OHチョーク) / `OH` (Open Hat) / `LT` (Low Tom) / `HT` (High Tom) / `RM` (FM Rim) / `CB` (FM Cowbell) / `PC` (FM Perc / Zap)
-  - リアルタイム波形プレビュー・トラック別 🎲 スマートランダマイザー・キック連動サイドチェインダッキング・ソフトクリップ搭載
+- **本物の Yamaha DX7 6オペレーターFMエミュレーション**（全32アルゴリズム・4ステージRate/Level EG・ピッチEG・Fixed/Ratioモード・2サンプル平均フィードバック・LFO）
+  - 世界中の **DX7 `.syx` ファイル（VMEM 4,104B / VCED 163B）** を単体・フォルダ一括で読み込み、ループ再生を止めずに `Cart ◀ ▶`・`Patch ◀ ▶` で次々聴き比べ可能
+  - **6-Op Inspector（OP1–OP6）** での直接編集＆標準 `.syx` ファイルへのエクスポート対応
+  - 内蔵32音色 DX7 カートリッジ（Cyber Techno / Electro / Industrial / Minimal の4キット）
+- **MIDI ファイル（`.mid`）ドラムパターン読み込み＆演奏**
+  - `.mid` ファイルをドラッグ＆ドロップ（または `Load .mid`）すると BPM・GM ドラム割り当て・ベロシティを自動解析してシーケンサーへ取り込み即演奏可能
 - **手持ちWAVサンプル読み込み＆ハイブリッド合成**
-  - 各トラックへ `.wav` / `.mp3` / `.aiff` をドラッグ＆ドロップ可能。`FM Synth` / `WAV Sample` / `Hybrid Mix` をリアルタイム切替。
+  - 各トラックへ `.wav` / `.mp3` / `.aiff` をドラッグ＆ドロップ可能。`DX7 6-Op` / `WAV Sample` / `Hybrid Mix` をリアルタイム切替。
 - **サンプル精度ステップシーケンサー**
   - BPM (40–240) / Swing (0–75%) / 16・32ステップ切替 / ベロシティ4段階 / SubStepロール (`2x`–`4x`) / 発音確率 (`Probability`)
 - **内蔵プリセット**
@@ -22,7 +25,7 @@ Windows ネイティブ（C# / WPF / .NET 10 + NAudio）で動作する、**リ�
 
 ## ダウンロード（Windows インストーラー）
 
-[Releases](https://github.com/pfutoz/fm-tek-drum-machine/releases) から `FM-TEK-Setup-1.2.0.exe` をダウンロードして実行するだけでインストールできます（.NET 10 ランタイム同梱・x64 Windows 10/11 対応）。
+[Releases](https://github.com/pfutoz/fm-tek-drum-machine/releases) から `FM-TEK-Setup-2.0.0.exe` をダウンロードして実行するだけでインストールできます（.NET 10 ランタイム同梱・x64 Windows 10/11 対応）。
 
 ## ビルド＆実行（開発者向け）
 

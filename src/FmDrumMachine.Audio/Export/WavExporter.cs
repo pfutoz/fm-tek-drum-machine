@@ -1,4 +1,5 @@
 using FmDrumMachine.Audio.Dsp;
+using FmDrumMachine.Audio.Dx7;
 using FmDrumMachine.Audio.Sequencer;
 using FmDrumMachine.Core.Models;
 using NAudio.Wave;
@@ -60,14 +61,14 @@ public static class WavExporter
         DrumVoiceParams voiceParams,
         SampleBuffer? sampleBuffer)
     {
-        var voice = new FmDrumVoice();
+        var voice = new Dx7Voice();
         voice.SetSample(sampleBuffer);
         voice.Trigger(1.0, voiceParams);
 
-        double durationSec = Math.Clamp((voiceParams.DecayMs * 1.8 + 150.0) / 1000.0, 0.25, 3.0);
-        int totalFrames = (int)(FmDrumVoice.SampleRate * durationSec);
+        double durationSec = Math.Clamp((voiceParams.GateMs + 650.0) / 1000.0, 0.35, 3.0);
+        int totalFrames = (int)(Dx7Voice.SampleRate * durationSec);
 
-        var outFormat = new WaveFormat((int)FmDrumVoice.SampleRate, 16, 1);
+        var outFormat = new WaveFormat((int)Dx7Voice.SampleRate, 16, 1);
         using var writer = new WaveFileWriter(outputPath, outFormat);
 
         var chunk = new float[2048];
