@@ -6,6 +6,7 @@ public static class BuiltInKits
 {
     public static IReadOnlyList<DrumKit> All { get; } =
     [
+        CreateCyberTechno(),
         CreateFmTechno(),
         CreateDxElectro(),
         CreateMegaDriveFm(),
@@ -13,9 +14,28 @@ public static class BuiltInKits
         CreateMinimalDeep()
     ];
 
+    public static DrumKit CreateCyberTechno() => new()
+    {
+        Name = "Cyber Techno (Default)",
+        Description = "Futuristic Berlin/Detroit FM techno kit with deep sub punch, resonant metallic hats, and sci-fi percs.",
+        Voices =
+        [
+            BuiltInVoicePresets.GetForTrack(DrumTrackType.Kick)[0].Params.Clone(),      // Cyber Punch
+            BuiltInVoicePresets.GetForTrack(DrumTrackType.Snare)[0].Params.Clone(),     // Plasma Snare
+            BuiltInVoicePresets.GetForTrack(DrumTrackType.Clap)[0].Params.Clone(),      // Cyber Clap
+            BuiltInVoicePresets.GetForTrack(DrumTrackType.ClosedHat)[0].Params.Clone(), // Titanium Tick
+            BuiltInVoicePresets.GetForTrack(DrumTrackType.OpenHat)[0].Params.Clone(),   // Cyber Shimmer
+            BuiltInVoicePresets.GetForTrack(DrumTrackType.LowTom)[0].Params.Clone(),    // Techno Rumble Sub
+            BuiltInVoicePresets.GetForTrack(DrumTrackType.HighTom)[0].Params.Clone(),   // Sci-Fi Blip Tom
+            BuiltInVoicePresets.GetForTrack(DrumTrackType.Rim)[0].Params.Clone(),       // Quantum Click
+            BuiltInVoicePresets.GetForTrack(DrumTrackType.Cowbell)[0].Params.Clone(),   // Cyber Bell
+            BuiltInVoicePresets.GetForTrack(DrumTrackType.FmPerc)[0].Params.Clone()     // Hyper Zap
+        ]
+    };
+
     public static DrumKit CreateFmTechno() => new()
     {
-        Name = "FM Techno",
+        Name = "FM Techno Classic",
         Description = "Punchy FM kick, crisp metallic hats, and sharp techno percussion.",
         Voices =
         [

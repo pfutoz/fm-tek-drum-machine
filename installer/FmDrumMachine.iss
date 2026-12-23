@@ -2,7 +2,7 @@
 
 #define MyAppName "FM-TEK"
 #define MyAppFullName "FM-TEK — FM Drum Synthesizer"
-#define MyAppVersion "1.1.0"
+#define MyAppVersion "1.2.0"
 #define MyAppPublisher "FM-TEK Project"
 #define MyAppExeName "FmDrumMachine.App.exe"
 

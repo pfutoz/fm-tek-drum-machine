@@ -22,7 +22,7 @@ Windows ネイティブ（C# / WPF / .NET 10 + NAudio）で動作する、**リ�
 
 ## ダウンロード（Windows インストーラー）
 
-[Releases](https://github.com/pfutoz/fm-tek-drum-machine/releases) から `FM-TEK-Setup-1.1.0.exe` をダウンロードして実行するだけでインストールできます（.NET 10 ランタイム同梱・x64 Windows 10/11 対応）。
+[Releases](https://github.com/pfutoz/fm-tek-drum-machine/releases) から `FM-TEK-Setup-1.2.0.exe` をダウンロードして実行するだけでインストールできます（.NET 10 ランタイム同梱・x64 Windows 10/11 対応）。
 
 ## ビルド＆実行（開発者向け）
 

@@ -160,4 +160,25 @@ public class DrumEngineTests
             Assert.All(wave, s => Assert.False(float.IsNaN(s)));
         }
     }
+
+    [Fact]
+    public void AllBuiltInVoicePresets_ProduceValidAudibleAudio()
+    {
+        int totalCount = 0;
+        for (int t = 0; t < DrumTrackInfo.TrackCount; t++)
+        {
+            var presets = BuiltInVoicePresets.GetForTrack((DrumTrackType)t);
+            Assert.True(presets.Count >= 6, $"Expected at least 6 presets for {(DrumTrackType)t}");
+
+            foreach (var item in presets)
+            {
+                totalCount++;
+                var wave = FmDrumVoice.RenderPreviewWaveform(item.Params, null, 4410);
+                float peak = wave.Max(MathF.Abs);
+                Assert.True(peak > 0.05f, $"Preset '{item.Name}' produced silent output (peak={peak})");
+                Assert.All(wave, s => Assert.False(float.IsNaN(s)));
+            }
+        }
+        Assert.True(totalCount >= 60);
+    }
 }

@@ -131,26 +131,34 @@
 
                     <DockPanel Grid.Row="0" Margin="0,0,0,10">
                         <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
-                            <Border x:Name="SelectedTrackBadge" Width="10" Height="22" CornerRadius="5" Background="{StaticResource MacAccentBlue}" Margin="0,0,9,0"/>
-                            <TextBlock x:Name="SelectedVoiceTitle" Text="BD — FM Kick" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                            <Border x:Name="SelectedTrackBadge" Width="10" Height="22" CornerRadius="5" Background="{StaticResource MacAccentBlue}" Margin="0,0,8,0"/>
+                            <TextBlock x:Name="SelectedVoiceTitle" Text="BD — FM Kick" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0"/>
 
-                            <TextBlock Text="Source" Foreground="{StaticResource MacTextSecondary}" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                            <ComboBox x:Name="SourceModeCombo" Width="112" Height="27" SelectionChanged="SourceModeCombo_SelectionChanged" Margin="0,0,8,0">
+                            <!-- Live FM Sound Preset Browser (works while looping!) -->
+                            <TextBlock Text="Sound" Foreground="{StaticResource MacTextSecondary}" FontSize="12" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                            <Button Content="◀" Width="26" Height="27" Padding="0" Click="PrevVoicePresetButton_Click" ToolTip="Previous FM sound (live while playing)" Margin="0,0,3,0"/>
+                            <ComboBox x:Name="VoicePresetCombo" Width="148" Height="27" SelectionChanged="VoicePresetCombo_SelectionChanged" Margin="0,0,3,0"/>
+                            <Button Content="▶" Width="26" Height="27" Padding="0" Click="NextVoicePresetButton_Click" ToolTip="Next FM sound (live while playing)" Margin="0,0,10,0"/>
+
+                            <TextBlock Text="Source" Foreground="{StaticResource MacTextSecondary}" FontSize="12" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                            <ComboBox x:Name="SourceModeCombo" Width="104" Height="27" SelectionChanged="SourceModeCombo_SelectionChanged" Margin="0,0,6,0">
                                 <ComboBoxItem Content="FM Synth" Tag="FmSynth"/>
                                 <ComboBoxItem Content="WAV Sample" Tag="Sample"/>
                                 <ComboBoxItem Content="Hybrid Mix" Tag="Hybrid"/>
                             </ComboBox>
 
-                            <Button Content="Load WAV..." Height="27" Click="LoadVoiceWavButton_Click" Margin="0,0,5,0"/>
-                            <Button x:Name="ClearWavButton" Content="✕" Width="27" Height="27" Padding="0" Click="ClearVoiceWavButton_Click" ToolTip="Clear loaded sample" Margin="0,0,8,0"/>
-                            <TextBlock x:Name="SampleNameText" Text="No WAV loaded (drop .wav onto track)" Foreground="{StaticResource MacTextSecondary}"
-                                       FontSize="11.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="220"/>
+                            <Button Content="WAV..." Height="27" Padding="8,4" Click="LoadVoiceWavButton_Click" Margin="0,0,3,0" ToolTip="Load WAV sample"/>
+                            <Button x:Name="PrevWavButton" Content="◀" Width="24" Height="27" Padding="0" Click="PrevWavFileButton_Click" ToolTip="Previous WAV in same folder (live)" Margin="0,0,2,0"/>
+                            <Button x:Name="NextWavButton" Content="▶" Width="24" Height="27" Padding="0" Click="NextWavFileButton_Click" ToolTip="Next WAV in same folder (live)" Margin="0,0,3,0"/>
+                            <Button x:Name="ClearWavButton" Content="✕" Width="24" Height="27" Padding="0" Click="ClearVoiceWavButton_Click" ToolTip="Clear loaded sample" Margin="0,0,6,0"/>
+                            <TextBlock x:Name="SampleNameText" Text="Drop .wav" Foreground="{StaticResource MacTextSecondary}"
+                                       FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="120"/>
                         </StackPanel>
 
                         <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
-                            <Button Content="▶ Audition" Height="27" Click="AuditionVoiceButton_Click" Margin="0,0,6,0"/>
-                            <Button Content="🎲 Dice Voice" Height="27" Click="RandomizeSelectedVoiceButton_Click" Margin="0,0,6,0"/>
-                            <Button Content="Reset" Height="27" Click="ResetVoiceButton_Click"/>
+                            <Button Content="▶ Audition" Height="27" Padding="9,4" Click="AuditionVoiceButton_Click" Margin="0,0,5,0"/>
+                            <Button Content="🎲 Dice" Height="27" Padding="9,4" Click="RandomizeSelectedVoiceButton_Click" Margin="0,0,5,0"/>
+                            <Button Content="Reset" Height="27" Padding="9,4" Click="ResetVoiceButton_Click"/>
                         </StackPanel>
                     </DockPanel>
 

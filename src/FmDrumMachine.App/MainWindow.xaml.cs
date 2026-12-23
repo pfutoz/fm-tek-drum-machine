@@ -42,6 +42,7 @@ public partial class MainWindow : Window
     private readonly long[] _lastFlashCounters = new long[DrumTrackInfo.TrackCount];
     private readonly int[] _padFlashFrames = new int[DrumTrackInfo.TrackCount];
     private readonly SolidColorBrush[] _trackBrushes = new SolidColorBrush[DrumTrackInfo.TrackCount];
+    private readonly int[] _selectedVoicePresetIndex = new int[DrumTrackInfo.TrackCount];
 
     private readonly Dictionary<string, (Slider Slider, TextBlock ValueText)> _paramControls = new();
 
@@ -474,11 +475,18 @@ public partial class MainWindow : Window
         SelectedTrackBadge.Background = _trackBrushes[_selectedTrack];
         SelectedVoiceTitle.Text = $"{DrumTrackInfo.GetShortName(trackType)} — {DrumTrackInfo.GetDisplayName(trackType)}";
 
+        var voicePresets = BuiltInVoicePresets.GetForTrack(trackType);
+        VoicePresetCombo.ItemsSource = voicePresets.Select(x => x.Name).ToList();
+        VoicePresetCombo.SelectedIndex = Math.Clamp(_selectedVoicePresetIndex[_selectedTrack], 0, voicePresets.Count - 1);
+
         SourceModeCombo.SelectedIndex = (int)vp.SourceMode;
 
         var sample = _audioEngine.Sequencer.GetVoiceSample(_selectedTrack);
-        SampleNameText.Text = sample != null ? $"WAV: {sample.FileName}" : "(No WAV loaded — drop .wav onto track)";
+        SampleNameText.Text = sample != null ? sample.FileName : "Drop .wav";
+        SampleNameText.ToolTip = sample != null ? sample.FilePath : "Drag & drop a .wav/.mp3/.aiff file onto any track";
         ClearWavButton.IsEnabled = sample != null;
+        PrevWavButton.IsEnabled = sample != null;
+        NextWavButton.IsEnabled = sample != null;
 
         SetSlider("PitchHz", vp.PitchHz, $"{vp.PitchHz:0} Hz");
         SetSlider("DecayMs", vp.DecayMs, $"{vp.DecayMs:0} ms");
@@ -705,6 +713,78 @@ public partial class MainWindow : Window
         StatusMessageText.Text = "Pattern cleared.";
     }
 
+    private void VoicePresetCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_suppressUiEvents || VoicePresetCombo.SelectedIndex < 0) return;
+        ApplyVoicePreset(_selectedTrack, VoicePresetCombo.SelectedIndex);
+    }
+
+    private void PrevVoicePresetButton_Click(object sender, RoutedEventArgs e)
+    {
+        var list = BuiltInVoicePresets.GetForTrack((DrumTrackType)_selectedTrack);
+        int nextIdx = (_selectedVoicePresetIndex[_selectedTrack] - 1 + list.Count) % list.Count;
+        ApplyVoicePreset(_selectedTrack, nextIdx);
+    }
+
+    private void NextVoicePresetButton_Click(object sender, RoutedEventArgs e)
+    {
+        var list = BuiltInVoicePresets.GetForTrack((DrumTrackType)_selectedTrack);
+        int nextIdx = (_selectedVoicePresetIndex[_selectedTrack] + 1) % list.Count;
+        ApplyVoicePreset(_selectedTrack, nextIdx);
+    }
+
+    private void ApplyVoicePreset(int trackIndex, int presetIndex)
+    {
+        var trackType = (DrumTrackType)trackIndex;
+        var list = BuiltInVoicePresets.GetForTrack(trackType);
+        if (presetIndex < 0 || presetIndex >= list.Count) return;
+
+        _selectedVoicePresetIndex[trackIndex] = presetIndex;
+        var current = _currentKit.Voices[trackIndex];
+        var next = list[presetIndex].Params.Clone();
+
+        // Preserve live mixer & sample routing so hot-swapping while looping is seamless
+        next.IsMuted = current.IsMuted;
+        next.IsSolo = current.IsSolo;
+        next.SamplePath = current.SamplePath;
+        next.SampleMix = current.SampleMix;
+        next.SourceMode = current.SourceMode == VoiceSourceMode.Sample ? VoiceSourceMode.FmSynth : current.SourceMode;
+
+        _currentKit.Voices[trackIndex] = next;
+        RefreshVoiceEditor();
+
+        // Audition immediately if stopped; if already looping, it hot-swaps seamlessly into the groove
+        if (!_audioEngine.Sequencer.IsPlaying)
+        {
+            _audioEngine.Sequencer.TriggerManual(trackIndex, 0.95);
+        }
+        StatusMessageText.Text = $"{DrumTrackInfo.GetDisplayName(trackType)} → {list[presetIndex].Name}";
+    }
+
+    private void PrevWavFileButton_Click(object sender, RoutedEventArgs e) => StepFolderWavSample(_selectedTrack, -1);
+    private void NextWavFileButton_Click(object sender, RoutedEventArgs e) => StepFolderWavSample(_selectedTrack, +1);
+
+    private void StepFolderWavSample(int trackIndex, int delta)
+    {
+        var current = _audioEngine.Sequencer.GetVoiceSample(trackIndex);
+        if (current == null) return;
+
+        string? dir = System.IO.Path.GetDirectoryName(current.FilePath);
+        if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir)) return;
+
+        var audioExts = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".wav", ".mp3", ".aiff", ".aif" };
+        var files = Directory.EnumerateFiles(dir)
+            .Where(f => audioExts.Contains(System.IO.Path.GetExtension(f)))
+            .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        if (files.Count <= 1) return;
+
+        int idx = files.FindIndex(f => string.Equals(f, current.FilePath, StringComparison.OrdinalIgnoreCase));
+        int nextIdx = ((idx < 0 ? 0 : idx) + delta + files.Count) % files.Count;
+        LoadSampleIntoTrack(trackIndex, files[nextIdx]);
+    }
+
     private void SourceModeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_suppressUiEvents || SourceModeCombo.SelectedIndex < 0) return;
@@ -778,7 +858,10 @@ public partial class MainWindow : Window
                 vp.SourceMode = VoiceSourceMode.Hybrid;
             }
             SelectTrack(trackIndex);
-            _audioEngine.Sequencer.TriggerManual(trackIndex, 0.95);
+            if (!_audioEngine.Sequencer.IsPlaying)
+            {
+                _audioEngine.Sequencer.TriggerManual(trackIndex, 0.95);
+            }
             StatusMessageText.Text = $"Loaded sample '{buf.FileName}' into {DrumTrackInfo.GetDisplayName((DrumTrackType)trackIndex)} ({vp.SourceMode} mode).";
         }
         catch (Exception ex)
